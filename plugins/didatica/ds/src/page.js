@@ -1,0 +1,224 @@
+  /* page: monta uma página didática a partir de um documento validado pelo plugin didatica.
+     Abas fixas, na ordem: Aula, Na tela, Dúvidas, Leis, Roadmap (só as que o documento tem).
+     A casca (abas, abertura, cards, Dúvidas, Leis, Roadmap) é deste DS. O miolo que representa o produto,
+     a figura `dietflow` e o protótipo de Na tela, é montado com os componentes reais do DS do DietFlow
+     (window.DietFlow, React 18), que o script embute só quando o documento os usa.
+     Nenhum texto do documento vira HTML: tudo passa por esc() ou vira prop de componente. */
+  var TONE = { neutro: '', accent: ' dm-badge--accent', sucesso: ' dm-badge--success', aviso: ' dm-badge--warning', perigo: ' dm-badge--danger', solido: ' dm-badge--solid', contorno: ' dm-badge--outline' };
+  var GTONE = { neutro: 'var(--muted)', accent: 'var(--accent)', sucesso: 'var(--success)', aviso: 'var(--warning)', perigo: 'var(--danger)', b: 'var(--actor-b)', c: 'var(--actor-c)' };
+  var TABS = [['aula', 'Aula'], ['tela', 'Na tela'], ['duvidas', 'Dúvidas'], ['leis', 'Leis'], ['roadmap', 'Roadmap']];
+  var ESTADO = { feito: ['Feito', ' dm-badge--success', ' dm-step--done'], agora: ['Agora', ' dm-badge--solid', ' dm-step--now'], proximo: ['Próximo', ' dm-badge--outline', ''], depois: ['Depois', '', ''] };
+  var VERSAO = { recomendada: 'Versão recomendada', decidida: 'Versão decidida' };
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function gt(t) { return GTONE[t] || GTONE.accent; }
+
+  /* ---------- miolo: DS do DietFlow ---------- */
+  var DF = [];
+  function dfSlot(tree, cls) { DF.push(tree); return '<div class="dm-df df-root' + (cls || '') + '" data-df="' + (DF.length - 1) + '"></div>'; }
+  function dfTheme() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function noop() {}
+  function isEl(v) {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+    var k = Object.keys(v); return k.length === 1 && /^[A-Z]/.test(k[0]) && !!v[k[0]] && typeof v[k[0]] === 'object' && !Array.isArray(v[k[0]]);
+  }
+  function dfVal(v) {
+    if (Array.isArray(v)) return v.map(function (x, i) { return isEl(x) ? dfNode(x, i) : dfVal(x); });
+    if (isEl(v)) return dfNode(v);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[k] = /^on[A-Z]/.test(k) && v[k] === true ? noop : dfVal(v[k]); }); return o; }
+    return v;
+  }
+  function dfNode(n, key) {
+    if (n == null || typeof n !== 'object') return n;
+    if (Array.isArray(n)) return n.map(function (x, i) { return dfNode(x, i); });
+    var name = Object.keys(n)[0], src = n[name], props = key != null ? { key: key } : {};
+    var C = name.split('.').reduce(function (o, k) { return o && o[k]; }, window.DietFlow);
+    if (!C) throw new Error('componente que o DS do DietFlow não tem: ' + name);
+    Object.keys(src).forEach(function (k) { props[k] = /^on[A-Z]/.test(k) && src[k] === true ? noop : dfVal(src[k]); });
+    return window.React.createElement(C, props);
+  }
+  var Guard = null;
+  function guard() {
+    if (Guard) return Guard;
+    var R = window.React;
+    Guard = function (p) { R.Component.call(this, p); this.state = { e: null }; };
+    Guard.prototype = Object.create(R.Component.prototype); Guard.prototype.constructor = Guard;
+    Guard.getDerivedStateFromError = function (e) { return { e: e }; };
+    Guard.prototype.render = function () { return this.state.e ? R.createElement('p', { className: 'dm-df__err' }, 'O protótipo não montou: ' + this.state.e.message) : this.props.children; };
+    return Guard;
+  }
+  function mountDf(scope) {
+    var els = scope.querySelectorAll('[data-df]:not([data-on])');
+    if (!els.length) return;
+    if (!window.DietFlow || !window.ReactDOM) { [].forEach.call(els, function (el) { el.textContent = 'Falta o DS do DietFlow nesta página.'; }); return; }
+    [].forEach.call(els, function (el) {
+      el.setAttribute('data-on', ''); el.setAttribute('data-theme', dfTheme());
+      var t = DF[+el.getAttribute('data-df')], kids;
+      try { kids = Array.isArray(t) ? t.map(function (x, i) { return dfNode(x, i); }) : dfNode(t); }
+      catch (e) { el.textContent = 'O protótipo não montou: ' + e.message; return; }
+      window.ReactDOM.createRoot(el).render(window.React.createElement(guard(), null, kids));
+    });
+  }
+  function followTheme(scope) {
+    function sync() { [].forEach.call(scope.querySelectorAll('[data-df]'), function (el) { el.setAttribute('data-theme', dfTheme()); }); }
+    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', sync); }
+    if (window.MutationObserver) new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  /* ---------- casca: figuras didáticas ---------- */
+  function piece(p) {
+    if (p.badge) return '<span class="dm-badge' + (TONE[p.tom] || '') + '">' + esc(p.badge) + '</span>';
+    if (p.texto) return '<span class="dm-fig__txt">' + esc(p.texto) + '</span>';
+    if (p.campo) return '<span class="dm-fig__kv"><b>' + esc(p.valor) + '</b><small>' + esc(p.campo) + '</small></span>';
+    if (p.fantasma) return '<span class="dm-fig__skel" style="width:' + Math.max(8, Math.min(100, +p.fantasma)) + '%"></span>';
+    if (p.icone) return icon(p.icone, 'c-muted');
+    if (p.seta) return '<span class="dm-g-wire" aria-hidden="true"></span>';
+    if (p.focal) { var d = String(p.focal).split('.'); return '<span class="dm-g dm-g-focal" style="--tone:' + gt(p.tom) + '"><b>' + esc(d[0]) + '</b>.<i>' + esc(d.slice(1).join('.')) + '</i></span>'; }
+    if (p.core) return '<span class="dm-g dm-g-core" style="--tone:' + gt(p.tom || 'c') + '">' + esc(p.core) + '<i>.core</i></span>';
+    if (p.gate) return '<span class="dm-g dm-g-gate" style="--tone:' + gt(p.tom) + '"><span class="dm-g-gate__tab">' + icon('play') + '</span>' + esc(p.gate) + '</span>';
+    if (p.artefato) return '<span class="dm-g dm-g-artifact" style="--tone:' + gt(p.tom) + '"><span class="dm-g-artifact__ball">' + icon('file') + '</span><span class="dm-g-artifact__t">' + esc(p.artefato) + '</span></span>';
+    if (p.secao) return '<span class="dm-g dm-g-section" style="--tone:' + gt(p.tom) + '">' + icon('house') + esc(p.secao[0]) + '<span class="dm-g-section__sep">›</span><i>' + esc(p.secao[1]) + '</i></span>';
+    return '';
+  }
+  function fig(f, assets) {
+    if (!f) return '';
+    var cap = f.legenda ? '<span class="dm-fig__cap">' + esc(f.legenda) + '</span>' : '';
+    if (f.dietflow) return '<div class="dm-fig dm-fig--df">' + cap + dfSlot(f.dietflow) + '</div>';
+    if (f.print) {
+      var src = (assets && assets[f.print]) || f.print, r = f.recorte;
+      var marks = (f.marcas || []).map(function (m, i) { return '<span class="dm-print__mk" style="left:' + m.x + '%;top:' + m.y + '%">' + (i + 1) + '</span>'; }).join('');
+      return '<div class="dm-fig">' + cap + '<div class="dm-print' + (r ? ' dm-print--crop" data-crop="' + r.join(',') : '') + '"><img src="' + esc(src) + '" alt="' + esc(f.alt || f.legenda || '') + '" loading="lazy">' + marks + '</div></div>';
+    }
+    if (f.pecas) return '<div class="dm-fig">' + cap + '<div class="dm-fig__row">' + f.pecas.map(piece).join('') + '</div></div>';
+    if (f.passos) return '<div class="dm-fig">' + cap + '<div class="dm-fig__steps">' + f.passos.map(function (s) { return '<span class="dm-fig__step">' + esc(s) + '</span>'; }).join('<span class="dm-fig__arrow">›</span>') + '</div></div>';
+    if (f.tabela) {
+      var t = f.tabela, hi = t.destaque || [];
+      return '<div class="dm-fig">' + cap + '<table class="dm-fig__table"><thead><tr>' + t.colunas.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        t.linhas.map(function (l, i) { return '<tr' + (hi.indexOf(i) >= 0 ? ' class="is-mark"' : '') + '>' + l.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    }
+    if (f.antes) {
+      var rl = f.rotulos || ['Hoje', 'Proposta'];
+      return '<div class="dm-fig">' + cap + '<div class="dm-fig__pair"><div><span class="dm-fig__cap">' + esc(rl[0]) + '</span>' + fig(f.antes, assets) + '</div><div><span class="dm-fig__cap">' + esc(rl[1]) + '</span>' + fig(f.depois, assets) + '</div></div></div>';
+    }
+    return '';
+  }
+  function cropPrints(root) {
+    [].forEach.call(root.querySelectorAll('.dm-print--crop'), function (box) {
+      var img = box.querySelector('img'), c = box.getAttribute('data-crop').split(',').map(Number);
+      function fit() {
+        var nw = img.naturalWidth, nh = img.naturalHeight; if (!nw) return;
+        box.style.aspectRatio = (nw * c[2]) / (nh * c[3]);
+        img.style.width = (10000 / c[2]) + '%'; img.style.left = (-100 * c[0] / c[2]) + '%'; img.style.top = (-100 * c[1] / c[3]) + '%';
+      }
+      if (img.complete) fit(); else img.addEventListener('load', fit);
+    });
+  }
+
+  /* ---------- casca: o card e suas regiões, todas opcionais ---------- */
+  function concept(c, assets) {
+    var head = (c.titulo || c.rotulo) ? '<header class="dm-concept__head' + (c.icone ? '' : ' dm-concept__head--plain') + '">' + (c.icone ? '<span class="dm-concept__icon">' + icon(c.icone) + '</span>' : '') + '<div>' +
+      (c.rotulo ? '<span class="dm-concept__kicker">' + esc(c.rotulo) + '</span>' : '') + (c.titulo ? '<h3 class="dm-concept__t">' + esc(c.titulo) + '</h3>' : '') +
+      (c.sub ? '<p class="dm-concept__sub">' + esc(c.sub) + '</p>' : '') + '</div></header>' : '';
+    var frames = (c.quadros || []).map(function (q) {
+      return '<div class="dm-concept__frame">' + (q.titulo ? '<span class="dm-concept__ft">' + esc(q.titulo) + '</span>' : '') + fig(q.figura, assets) + (q.texto ? '<p class="dm-concept__fx">' + esc(q.texto) + '</p>' : '') + '</div>';
+    }).join('');
+    var foot = c.lead ? '<footer class="dm-concept__foot"><p class="dm-concept__lead">' + esc(c.lead) + '</p>' + (c.rest ? '<p class="dm-concept__rest">' + esc(c.rest) + '</p>' : '') + '</footer>' : '';
+    return '<article class="dm-concept' + (c.solto ? ' dm-concept--solto' : '') + '">' + head + frames + foot + '</article>';
+  }
+  function head(title, badge, desc) {
+    return '<header class="dm-screenhead"><div class="dm-screenhead__main"><div class="dm-screenhead__row"><h2 class="dm-screenhead__title">' + esc(title) + '</h2>' +
+      (badge ? '<span class="dm-badge">' + esc(badge) + '</span>' : '') + '</div>' + (desc ? '<p class="dm-screenhead__desc">' + esc(desc) + '</p>' : '') + '</div></header>';
+  }
+
+  /* ---------- abas ---------- */
+  function aulaHtml(a, assets) {
+    var open = '<header class="dm-open"><h1 class="dm-open__t">' + esc(a.tema) + '</h1>' +
+      '<div class="dm-open__b"><p class="dm-overline">Onde estamos</p><p class="dm-open__p">' + esc(a.onde) + '</p></div>' +
+      '<div class="dm-open__b"><p class="dm-overline">A pergunta</p><p class="dm-open__p dm-open__p--q">' + esc(a.pergunta) + '</p><ul class="dm-open__qs">' + a.perguntas.map(function (q) { return '<li>' + esc(q.p) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="dm-open__b"><p class="dm-overline">Ao fim, você consegue</p><ol class="dm-open__os">' + a.objetivos.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ol></div></header>';
+    var cards = '<div class="dm-concepts">' + a.cards.map(function (c) { return concept(c, assets); }).join('') + '</div>';
+    var close = '<section class="dm-close"><p class="dm-overline">As perguntas do começo</p><dl class="dm-close__l">' +
+      a.perguntas.map(function (q) { return '<div><dt>' + esc(q.p) + '</dt><dd>' + esc(q.r) + '</dd></div>'; }).join('') + '</dl></section>';
+    return '<div class="dm-aula">' + open + cards + close + '</div>';
+  }
+  function telaHtml(t, leis) {
+    return head(t.titulo, VERSAO[t.versao], t.descricao) + t.quadros.map(function (q) {
+      var fatos = (q.fatos || []).map(function (f, i) {
+        return '<li class="dm-tela__fact"><span class="dm-tela__n">' + (i + 1) + '</span><span><p class="dm-tela__ft">' + esc(f.titulo) + '</p><p class="dm-tela__fx">' + esc(f.texto) + '</p>' +
+          (f.lei && leis ? '<span class="dm-badge" title="' + esc(leis[f.lei - 1].lei) + '">Lei ' + f.lei + '</span>' : '') + '</span></li>';
+      }).join('');
+      return '<section class="dm-tela__q"><p class="dm-overline">' + esc(q.titulo) + '</p><div class="dm-tela' + (fatos ? '' : ' dm-tela--solo') + '">' +
+        dfSlot(q.prototipo, ' dm-df--tela') + (fatos ? '<ol class="dm-tela__facts">' + fatos + '</ol>' : '') + '</div></section>';
+    }).join('');
+  }
+  function leisHtml(l) {
+    return head('Leis', null, 'O que já foi decidido, com a data e de onde veio.') + '<ol class="dm-laws">' + l.map(function (x, i) {
+      return '<li class="dm-law"><span class="dm-law__d"><b class="dm-law__n">' + (i + 1) + '</b>' + esc(x.data) + '</span><p class="dm-law__r">' + esc(x.lei) + '</p><p class="dm-law__s">' + esc(x.fonte) + '</p></li>';
+    }).join('') + '</ol>';
+  }
+  function roadHtml(r) {
+    return head(r.titulo, null, r.descricao) + '<ol class="dm-steps-list">' + r.etapas.map(function (e) {
+      var s = ESTADO[e.estado] || ESTADO.depois;
+      return '<li class="dm-step' + s[2] + '"><span class="dm-step__n">' + esc(e.id) + '</span><div class="dm-step__body"><div class="dm-step__head"><h3 class="dm-step__title">' + esc(e.titulo) + '</h3><div class="dm-step__chips">' +
+        e.quem.map(function (q) { return '<span class="dm-badge">' + esc(q) + '</span>'; }).join('') + '<span class="dm-badge' + s[1] + '">' + s[0] + '</span></div></div>' +
+        '<dl class="dm-step__kv"><dt>Entrega</dt><dd>' + esc(e.entrega) + '</dd>' + (e.depende ? '<dt>Depende de</dt><dd>' + esc(e.depende) + '</dd>' : '') + '<dt>Pronto quando</dt><dd>' + esc(e.pronto) + '</dd></dl></div></li>';
+    }).join('') + '</ol>';
+  }
+
+  function domH(tag, props) {
+    var el = document.createElement(tag), kids = [].slice.call(arguments, 2); props = props || {};
+    Object.keys(props).forEach(function (k) {
+      var v = props[k]; if (v === null || v === undefined || v === false || k === 'key') return;
+      if (k === 'className') el.className = v; else if (k === 'style') Object.assign(el.style, v);
+      else if (k === 'dangerouslySetInnerHTML') el.innerHTML = v.__html; else if (k === 'onClick') el.addEventListener('click', v);
+      else if (k === 'onChange') el.addEventListener('input', v); else if (k === 'value') el.value = v;
+      else if (k === 'rows') el.rows = v; else if (k === 'disabled') { if (v) el.disabled = true; } else el.setAttribute(k, v === true ? '' : v);
+    });
+    (function add(c) { c.forEach(function (x) { if (x == null || x === false) return; if (Array.isArray(x)) add(x); else el.appendChild(typeof x === 'object' ? x : document.createTextNode(String(x))); }); })(kids);
+    return el;
+  }
+
+  function page(root, doc) {
+    var assets = doc.assets || {}, KEY = 'didatica:' + doc.id;
+    DF = [];
+    var tabs = TABS.filter(function (t) { return doc[t[0]]; });
+    var st = { tab: tabs[0][0] };
+    try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+    if (!doc[st.tab]) st.tab = tabs[0][0];
+    if (!st.ans && doc.duvidas) st.ans = {};
+    var items = doc.duvidas ? doc.duvidas.itens.map(function (d) {
+      return { id: d.id, short: d.curto, q: d.pergunta, rec: d.recomendacao,
+        ctx: '<div class="dm-bento__cell"><p class="dm-overline">O caso</p><p>' + esc(d.caso) + '</p>' + fig(d.figura, assets) + '</div><div class="dm-bento__cell"><p class="dm-overline">Por que importa</p><p>' + esc(d.importa) + '</p></div>',
+        opts: d.opcoes.map(function (o) { return { key: o.chave, title: o.titulo, fig: fig(o.figura, assets), text: o.efeito, rec: !!o.recomendada }; }) };
+    }) : [];
+    root.className = 'dm-doc';
+    root.innerHTML = '<div class="dm-doc__in"><div class="dm-doc__top"><p class="dm-doc__title">' + esc(doc.titulo) + '</p><div class="dm-tabs" role="tablist" data-tabs></div></div>' +
+      (doc.aula ? '<section class="dm-doc__sec" data-sec="aula">' + aulaHtml(doc.aula, assets) + '</section>' : '') +
+      (doc.tela ? '<section class="dm-doc__sec" data-sec="tela">' + telaHtml(doc.tela, doc.leis) + '</section>' : '') +
+      (doc.duvidas ? '<section class="dm-doc__sec dm-decision-host" data-sec="duvidas"><div data-d="head"></div><div data-d="tabs"></div><div data-d="body"></div></section>' : '') +
+      (doc.leis ? '<section class="dm-doc__sec" data-sec="leis">' + leisHtml(doc.leis) + '</section>' : '') +
+      (doc.roadmap ? '<section class="dm-doc__sec" data-sec="roadmap">' + roadHtml(doc.roadmap) + '</section>' : '') + '</div>';
+    cropPrints(root); mountDf(root); followTheme(root);
+    function save() { try { localStorage.setItem(KEY, JSON.stringify({ tab: st.tab, ans: st.ans, com: st.com, at: st.at })); } catch (e) {} }
+    function set(p) { var moved = p.tab && p.tab !== st.tab; Object.assign(st, p); save(); draw(); if (moved) window.scrollTo(0, 0); }
+    function draw() {
+      var bar = root.querySelector('[data-tabs]'); bar.hidden = tabs.length < 2;
+      bar.replaceChildren.apply(bar, tabs.map(function (t) { return domH('button', { type: 'button', role: 'tab', 'aria-selected': String(st.tab === t[0]), className: 'dm-tab', onClick: function () { set({ tab: t[0] }); } }, t[1]); }));
+      [].forEach.call(root.querySelectorAll('[data-sec]'), function (s) { s.hidden = s.getAttribute('data-sec') !== st.tab; });
+      if (doc.duvidas) {
+        var a = document.activeElement, keep = a && a.getAttribute && a.getAttribute('data-decision') === String(st.at || items[0].id) ? a.selectionStart : null;
+        var r = decision(st, set, domH, items, { title: doc.duvidas.titulo || 'Dúvidas', desc: doc.duvidas.descricao, header: doc.titulo });
+        var sec = root.querySelector('[data-sec="duvidas"]');
+        sec.querySelector('[data-d="head"]').replaceChildren(r.head);
+        sec.querySelector('[data-d="tabs"]').replaceChildren(r.tabs);
+        sec.querySelector('[data-d="body"]').replaceChildren(r.body);
+        cropPrints(sec); mountDf(sec);
+        if (keep !== null) { var ta = root.querySelector('[data-decision]'); if (ta) { ta.focus(); ta.setSelectionRange(keep, keep); } }
+      }
+    }
+    draw();
+    return { state: st, set: set };
+  }

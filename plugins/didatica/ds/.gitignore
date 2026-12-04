@@ -1,0 +1,5 @@
+# O plugin lê ds/dist em tempo de execução: o dist gerado vai versionado.
+!dist/
+dist/previews/
+# Cópia do miolo para a vitrine; a fonte é ds/dietflow/ (tools/paginas.py copia na hora de publicar).
+project/dietflow/

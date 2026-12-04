@@ -1,0 +1,54 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Didática Minimalista</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--background); color:var(--foreground); font-family:var(--font-sans); overflow:hidden; -webkit-font-smoothing:antialiased; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .a { fill:var(--accent); }
+  .b { fill:var(--actor-b); rx:var(--radius-xl); }
+  .slab { fill:var(--skeleton); rx:var(--radius-2xl); }
+  .ln { fill:var(--skeleton-strong); rx:4px; }
+  .ln.cut { fill:var(--background); }
+  .trk { fill:var(--track); rx:3px; }
+  .ok { fill:var(--success); rx:3px; }
+  .words { position:absolute; left:var(--space-12); bottom:var(--space-12); max-width:440px; }
+  .name { margin:0; font-size:64px; line-height:.95; font-weight:700; letter-spacing:-0.03em; color:var(--foreground); }
+  .tag { margin:var(--space-3) 0 0 2px; font-size:14px; line-height:20px; font-weight:500; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      accent disc r96 bled off the top (HeroUI accent = the protagonist, largest) · actor-b 112×112 square at radius-xl · skeleton slab 160×224 at radius-2xl bleeding off the right · success only as a 6px progress fill (a state, kept small) — ≈40% of 960×288
+  arrangement one big disc with two satellites stepping down to the right: disc → square → window slab, bottoms of square and slab on one line space-6 above the edge
+  pattern     skeleton pills, from "texto-fantasma no lugar de texto": 6 lines 8px tall at a space-6 pitch inside the slab, strong lines in skeleton-strong and the rest cut out in background; one track with a success fill above the square
+  scales      gutters space-6; pill height space-2 with rx 4 (half); corners radius-xl (square) and radius-2xl (slab), HeroUI scale with --radius 8px; disc and square = the two actor shapes from Glyph
+-->
+<circle class="a" cx="104" cy="72" r="96"/>
+<rect class="trk" x="216" y="128" width="112" height="6" rx="3"/>
+<rect class="ok" x="216" y="128" width="78" height="6" rx="3"/>
+<rect class="b" x="216" y="152" width="112" height="112" rx="12"/>
+<rect class="slab" x="352" y="40" width="160" height="224" rx="16"/>
+<rect class="ln" x="376" y="72" width="88" height="8" rx="4"/>
+<rect class="ln cut" x="376" y="96" width="64" height="8" rx="4"/>
+<rect class="ln" x="376" y="136" width="96" height="8" rx="4"/>
+<rect class="ln cut" x="376" y="160" width="56" height="8" rx="4"/>
+<rect class="ln" x="376" y="200" width="72" height="8" rx="4"/>
+<rect class="ln cut" x="376" y="224" width="88" height="8" rx="4"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Didática<br>Minimalista</h1>
+<p class="tag">explicar com forma, cor e quase nenhuma palavra</p>
+</div>
+</div>
+</body>
+</html>

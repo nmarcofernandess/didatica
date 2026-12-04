@@ -1,0 +1,28 @@
+{
+  "name": "didatica",
+  "version": "0.3.1",
+  "description": "Páginas didáticas montadas de um JSON conferido: Aula, Na tela (o protótipo idealizado com o DS do DietFlow), Dúvidas (escolha com recomendada, comentário e resumo para copiar), Leis e Roadmap. A casca é o DS Didática Minimalista; o miolo é o DS do DietFlow.",
+  "author": {
+    "name": "Marco Antonio",
+    "url": "https://github.com/nmarcofernandess"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Didática Minimalista",
+    "shortDescription": "Aula, decisões e protótipo em uma página",
+    "longDescription": "O agente escreve um JSON curto a partir do molde; o script confere cada limite e monta uma página única com as abas Aula, Na tela, Dúvidas, Leis e Roadmap. A casca é o DS Didática Minimalista; o que representa o produto usa os componentes reais do DS do DietFlow.",
+    "developerName": "Marco Antonio",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "Monte uma página didática disto com o plugin didatica: comece pelo molde, use só o que as fontes dizem e confira com o check."
+  },
+  "repository": "https://github.com/nmarcofernandess/didatica",
+  "license": "MIT",
+  "keywords": [
+    "didatica",
+    "decisoes",
+    "aula",
+    "design-system",
+    "html"
+  ]
+}

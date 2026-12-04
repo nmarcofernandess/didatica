@@ -1,0 +1,25 @@
+{
+  "v": 3,
+  "assetGroups": {},
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-11-12T12:47:31Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [],
+  "lastChange": {
+    "by": "Marco",
+    "at": "2026-12-04T08:48:26Z",
+    "via": "Claude Code",
+    "note": "Casca e miolo: Concept com regiões opcionais e variante solta, abertura em texto, Figure com a forma dietflow (componentes reais do DS do DietFlow, em project/dietflow/), Tela como protótipo idealizado com fatos ligados às Leis, Leis numeradas."
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Didatica",
+  "sections": {},
+  "title": "Didática Minimalista"
+}

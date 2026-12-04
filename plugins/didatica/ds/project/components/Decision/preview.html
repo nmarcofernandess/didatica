@@ -1,0 +1,33 @@
+<!-- @dsCard group="Features" height=720 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision</title>
+<style>html,body{margin:0;height:100%}.dm-stage{height:100%}.demo{display:flex;flex-direction:column;gap:16px;width:100%;max-width:880px}.r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}</style>
+</head>
+<body>
+<div class="dm-stage"><div class="dm-scene dm-scene--top">
+<div class="demo">
+<div id="dec" class="dm-decision"></div>
+</div>
+</div></div>
+<script>
+(function(){
+  var root=document.getElementById('dec'), st={ans:{"1":"B"}};
+  function h(t,p){var e=document.createElement(t),k,kids=[].slice.call(arguments,2);p=p||{};
+    for(k in p){var v=p[k];if(v==null)continue;if(k==='className')e.className=v;else if(k==='style')Object.assign(e.style,v);
+      else if(k==='dangerouslySetInnerHTML')e.innerHTML=v.__html;else if(k==='onClick')e.addEventListener('click',v);
+      else if(k==='onChange')e.addEventListener('input',v);else if(k==='value')e.value=v;else if(k==='disabled'){if(v)e.disabled=true;}
+      else if(k==='key'||k==='rows')e[k]=v;else e.setAttribute(k,v);}
+    (function add(c){c.forEach(function(x){if(x==null||x===false)return;if(Array.isArray(x))add(x);else if(typeof x==='object')e.appendChild(x);else e.appendChild(document.createTextNode(x));});})(kids);return e;}
+  function set(p){Object.assign(st,p);draw();}
+  function draw(){var f=document.activeElement,id=f&&f.dataset&&f.dataset.decision,pos=f&&f.selectionStart;
+    var r=Didatica.decision(st,set,h,ITEMS);root.replaceChildren(r.head,r.tabs,r.body);
+    if(id){var t=root.querySelector('[data-decision="'+id+'"]');if(t){t.focus();t.setSelectionRange(pos,pos);}}}
+  var ITEMS=[{id:"1",short:"Estado",q:"Pausado e legado são o mesmo tipo de estado?",ctx:'<div class="dm-bento__cell"><p class="dm-overline">O caso</p><p>Uma peça mora no arquivo e não roda mais.</p></div><div class="dm-bento__cell"><p class="dm-overline">Por que importa</p><p>O grafo precisa mostrar onde a peça mora e como foi a última execução.</p></div>',rec:"B: dois eixos, um para a estrutura e outro para a operação.",opts:[{key:"A",title:"Um estado só",text:"Cada peça ganha uma palavra."},{key:"B",title:"Dois eixos",text:"Estrutura vira vista; operação vira glifo.",rec:true}]},{id:"2",short:"Caso",q:"Onde mora o caso?",rec:"A: etiqueta no próprio focal.",opts:[{key:"A",title:"No focal",text:"Etiqueta como hipótese.",rec:true},{key:"B",title:"Peça própria",text:"Um nó a mais no grafo."}]}]; draw();
+})();
+</script>
+</body>
+</html>

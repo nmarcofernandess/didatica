@@ -1,0 +1,189 @@
+{
+  "didatica": 1,
+  "molde": true,
+  "id": "molde",
+  "titulo": "O assunto em até seis palavras",
+  "aula": {
+    "tema": "A afirmação que a aula prova, em até dez palavras",
+    "onde": "Onde a pessoa está antes de começar: o contexto em até trinta palavras, sem jargão e sem nome interno de spec ou código.",
+    "pergunta": "Qual é a pergunta que esta aula responde, em até vinte e cinco palavras?",
+    "perguntas": [
+      { "p": "Qual é a primeira pergunta menor?", "r": "A resposta dela, que aparece só no fecho, em até vinte e cinco palavras." },
+      { "p": "Qual é a segunda pergunta menor?", "r": "Outra resposta curta; o fecho responde na ordem da abertura." }
+    ],
+    "objetivos": [
+      "Fazer algo concreto no fim da aula, começando por um verbo",
+      "Separar duas coisas que a pessoa confundia antes"
+    ],
+    "cards": [
+      {
+        "icone": "card",
+        "rotulo": "Termo novo",
+        "titulo": "Bloco completo tem cabeçalho, figura e rodapé",
+        "sub": "O subtítulo é opcional e complementa o título em até dezesseis palavras",
+        "quadros": [
+          {
+            "figura": {
+              "dietflow": {
+                "RegistroCard": {
+                  "title": "Nome do registro na lista",
+                  "clinicalDate": "2026-01-15",
+                  "metadata": [{ "icon": "lucide:list", "label": "Resumo do registro" }],
+                  "createdAt": "15/01/2026",
+                  "onEdit": true
+                }
+              },
+              "legenda": "O produto entra com o componente real"
+            }
+          }
+        ],
+        "lead": "A frase que fica, em até dez palavras",
+        "rest": "O complemento opcional do rodapé, em até vinte e duas palavras."
+      },
+      {
+        "quadros": [
+          {
+            "titulo": "Primeiro quadro",
+            "figura": {
+              "tabela": {
+                "colunas": ["Primeira coluna", "Segunda coluna"],
+                "linhas": [
+                  ["Dado real da linha", "Dado real da linha"],
+                  ["Linha em destaque", "Dado real da linha"]
+                ],
+                "destaque": [1]
+              }
+            },
+            "texto": "O que o quadro mostra, em até vinte palavras."
+          },
+          {
+            "titulo": "Segundo quadro",
+            "figura": {
+              "pecas": [
+                { "badge": "termo da peça" },
+                { "seta": true },
+                { "texto": "o que ele vira", "tom": "accent" }
+              ]
+            },
+            "texto": "Peças são notação para o que não é tela."
+          }
+        ],
+        "lead": "Sem cabeçalho, os quadros e a frase bastam"
+      },
+      {
+        "icone": "layout",
+        "rotulo": "Segundo termo",
+        "titulo": "Quando a afirmação basta, o bloco dispensa o rodapé",
+        "quadros": [
+          {
+            "figura": {
+              "antes": { "dietflow": { "Chip": { "color": "default", "variant": "flat", "children": "Estado de hoje" } } },
+              "depois": { "dietflow": { "Chip": { "color": "success", "variant": "flat", "children": "Estado decidido" } } },
+              "rotulos": ["Como está hoje", "Como fica"]
+            }
+          }
+        ]
+      },
+      {
+        "icone": "note",
+        "titulo": "Quando a ideia é uma frase, não há figura",
+        "lead": "O rodapé carrega a frase que fica"
+      },
+      {
+        "solto": true,
+        "quadros": [
+          {
+            "figura": {
+              "passos": ["Primeiro passo", "Segundo passo", "Terceiro passo"],
+              "legenda": "A legenda nomeia a sequência"
+            }
+          }
+        ],
+        "lead": "Solto tira a moldura quando a caixa sobra"
+      }
+    ]
+  },
+  "tela": {
+    "titulo": "A tela na versão recomendada",
+    "versao": "recomendada",
+    "descricao": "O protótipo idealizado com o DS do DietFlow, na versão que as Dúvidas recomendam ou as Leis decidiram.",
+    "quadros": [
+      {
+        "titulo": "O estado que importa",
+        "prototipo": [
+          {
+            "RegistroCard": {
+              "title": "Nome do registro na lista",
+              "clinicalDate": "2026-01-15",
+              "statusChips": [{ "key": "estado", "label": "Estado do item", "color": "warning" }],
+              "metadata": [{ "icon": "lucide:list", "label": "Resumo do registro" }],
+              "createdAt": "15/01/2026",
+              "onEdit": true
+            }
+          }
+        ],
+        "fatos": [
+          { "titulo": "O que a pessoa vê", "texto": "A regra que isso cumpre, em até vinte palavras.", "lei": 1 },
+          { "titulo": "A opção recomendada aplicada", "texto": "Fato sem lei: vem da opção recomendada nas Dúvidas." }
+        ]
+      }
+    ]
+  },
+  "duvidas": {
+    "titulo": "Decisões abertas",
+    "descricao": "Uma pergunta por card, com o caso real, as opções no mesmo caso e a recomendada.",
+    "itens": [
+      {
+        "id": "1",
+        "curto": "Nome da aba",
+        "pergunta": "Qual é a pergunta que a pessoa decide, em até dezesseis palavras?",
+        "caso": "O caso real, com os nomes reais da tela, em até trinta palavras.",
+        "importa": "A consequência para quem usa o produto, em até trinta palavras.",
+        "opcoes": [
+          {
+            "chave": "A",
+            "titulo": "Opção recomendada no mesmo caso",
+            "figura": {
+              "dietflow": {
+                "RegistroCard": {
+                  "title": "Nome do registro na lista",
+                  "clinicalDate": "2026-01-15",
+                  "statusChips": [{ "key": "estado", "label": "Estado do item", "color": "warning" }],
+                  "onEdit": true
+                }
+              }
+            },
+            "efeito": "O que muda para quem usa, em até vinte e duas palavras.",
+            "recomendada": true
+          },
+          {
+            "chave": "B",
+            "titulo": "Outra opção no mesmo caso",
+            "figura": {
+              "dietflow": [
+                { "SeverityBanner": { "color": "warning", "title": "Estado do item" } },
+                { "RegistroCard": { "title": "Nome do registro na lista", "clinicalDate": "2026-01-15", "onEdit": true } }
+              ]
+            },
+            "efeito": "O efeito desta opção, com o mesmo caso da anterior."
+          }
+        ],
+        "recomendacao": "A: o motivo da recomendação, em até trinta palavras."
+      }
+    ]
+  },
+  "leis": [
+    { "data": "04/12/2026", "lei": "A regra já decidida, numa frase de até vinte palavras.", "fonte": "De onde ela veio: a decisão, a fala ou o decreto" },
+    { "data": "04/12/2026", "lei": "Outra regra decidida; os fatos de Na tela citam a lei pelo número.", "fonte": "A fonte da segunda regra" }
+  ],
+  "roadmap": {
+    "titulo": "O caminho até a entrega",
+    "descricao": "As etapas na ordem, com quem faz e quando cada uma está pronta.",
+    "etapas": [
+      { "id": "E1", "titulo": "Etapa já entregue", "quem": ["Quem faz"], "estado": "feito", "entrega": "O que a etapa entrega, em até trinta palavras.", "pronto": "Como se sabe que ficou pronta, em até vinte palavras." },
+      { "id": "E2", "titulo": "Etapa em andamento", "quem": ["Quem faz", "Quem revisa"], "estado": "agora", "entrega": "O que a etapa entrega, em até trinta palavras.", "depende": "A etapa da qual esta depende", "pronto": "Como se sabe que ficou pronta, em até vinte palavras." },
+      { "id": "E3", "titulo": "Etapa seguinte", "quem": ["Quem faz"], "estado": "proximo", "entrega": "O que a etapa entrega, em até trinta palavras.", "depende": "A etapa da qual esta depende", "pronto": "Como se sabe que ficou pronta, em até vinte palavras." },
+      { "id": "E4", "titulo": "Etapa para depois", "quem": ["Quem faz"], "estado": "depois", "entrega": "O que a etapa entrega, em até trinta palavras.", "pronto": "Como se sabe que ficou pronta, em até vinte palavras." }
+    ]
+  }
+}

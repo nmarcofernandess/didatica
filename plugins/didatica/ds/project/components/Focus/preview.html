@@ -1,0 +1,27 @@
+<!-- @dsCard group="Atenção" height=440 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus</title>
+<style>html,body{margin:0;height:100%}.dm-stage{height:100%}.dm-focus{display:grid;grid-template-columns:1fr;gap:8px 32px;align-items:center}
+.dm-focus>:nth-child(-n+3){display:none}.dm-focus .dm-t-label-lg{margin-top:12px}.dm-focus .dm-cost{height:28px}
+@container stage (min-width:40rem){.dm-focus{grid-template-columns:max-content minmax(120px,1fr) minmax(0,2fr);row-gap:20px}.dm-focus>:nth-child(-n+3){display:block}.dm-focus>.dm-row:nth-child(3){display:flex}.dm-focus .dm-t-label-lg{margin-top:0}}</style>
+</head>
+<body>
+<div class="dm-stage"><div class="dm-scene ">
+
+<div class="dm-window" style="max-width:880px">
+  <div class="dm-window__head"><span class="dm-glyph dm-glyph--a"></span><span class="dm-t-label-lg">teste</span></div>
+  <div class="dm-window__body">
+    <div class="dm-focus">
+      <span></span><span class="dm-compare__head">custo</span><span class="dm-row c-muted" style="gap:8px"><svg class="dm-icon dm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10"/><path d="M10 3h4"/></svg><span class="dm-compare__head">tempo total</span></span>
+      <span class="dm-t-label-lg">sozinho</span><div class="dm-lane dm-cost"><span class="dm-bar dm-bar--thin dm-bar--track"></span><span class="dm-bar dm-bar--thin dm-bar--neutral" style="left:0;width:40%"></span></div><svg class="dm-lane-svg" viewBox="0 0 390 56" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="dm-zone-svg" x="276" y="-6" width="108" height="68" rx="12"/><line class="dm-baseline" x1="0" y1="30" x2="390" y2="30"/><circle class="dm-dot-n" cx="70" cy="24" r="7"/><circle class="dm-dot-n" cx="92" cy="36" r="7"/><circle class="dm-dot-n" cx="114" cy="26" r="7"/><circle class="dm-dot-n" cx="136" cy="38" r="7"/><circle class="dm-dot-n" cx="158" cy="22" r="7"/><circle class="dm-dot-n" cx="180" cy="34" r="7"/><circle class="dm-dot-risk" cx="298" cy="26" r="7"/><circle class="dm-dot-risk" cx="326" cy="38" r="7"/><circle class="dm-dot-risk" cx="354" cy="28" r="7"/><g transform="translate(362 -12) scale(0.75)" class="c-coral" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10"/><path d="M10 3h4"/></g></svg>
+      <span class="dm-t-label-lg">em equipe</span><div class="dm-lane dm-cost"><span class="dm-bar dm-bar--thin dm-bar--track"></span><span class="dm-bar dm-bar--thin dm-bar--a-tint" style="left:0;width:88%"></span><span class="dm-bar dm-bar--thin dm-bar--a" style="left:0;width:40%"></span><span class="dm-marker dm-marker--solid" style="left:40%"></span></div><svg class="dm-lane-svg" viewBox="0 0 390 56" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="dm-zone-svg" x="276" y="-6" width="108" height="68" rx="12"/><line class="dm-baseline" x1="0" y1="30" x2="390" y2="30"/><circle class="dm-dot-a" cx="18" cy="24" r="7"/><circle class="dm-dot-a" cx="40" cy="36" r="7"/><circle class="dm-dot-a" cx="62" cy="26" r="7"/><circle class="dm-dot-a" cx="84" cy="38" r="7"/><circle class="dm-dot-a" cx="106" cy="22" r="7"/><circle class="dm-dot-a" cx="128" cy="34" r="7"/><circle class="dm-dot-risk" cx="298" cy="26" r="7"/><circle class="dm-dot-risk" cx="326" cy="38" r="7"/><circle class="dm-dot-risk" cx="354" cy="28" r="7"/></svg>
+    </div>
+  </div>
+</div>
+</div></div>
+</body>
+</html>

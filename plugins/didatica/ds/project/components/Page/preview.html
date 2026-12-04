@@ -1,0 +1,16 @@
+<!-- @dsCard group="Página didática" height=900 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page</title>
+<style>html,body{margin:0}</style>
+<link rel="stylesheet" href="../../dietflow/dietflow.css">
+<script src="../../dietflow/dietflow.js"></script>
+</head>
+<body>
+<div id="r"></div>
+<script>Didatica.page(document.getElementById("r"), {"didatica": 1, "id": "preview-page", "titulo": "O dia do registro", "aula": {"tema": "O dia do registro é o dia do atendimento", "onde": "Todo registro de paciente guarda o dia em que o atendimento aconteceu, separado das datas em que foi gravado.", "pergunta": "De onde vem o dia de um registro e quem pode mudá-lo?", "perguntas": [{"p": "Que dia um registro novo recebe?", "r": "Hoje, no fuso da clínica, ao criar, duplicar ou importar."}, {"p": "Quem muda o dia depois?", "r": "Só a pessoa, pela ação de data do registro."}], "objetivos": ["Achar o dia do registro no card da lista", "Separar o dia do atendimento das datas de gravação"], "cards": [{"icone": "clock", "rotulo": "Data clínica", "titulo": "O dia do registro é o dia do atendimento", "quadros": [{"figura": {"dietflow": {"RegistroCard": {"title": "Anamnese inicial", "clinicalDate": "2026-10-12", "clinicalDateLabel": "data da consulta", "metadata": [{"icon": "lucide:list", "label": "14 blocos"}], "createdAt": "12/10/2026", "onEdit": true}}}}], "lead": "O bloco de data mostra o dia do atendimento"}, {"solto": true, "quadros": [{"figura": {"passos": ["Criar", "Duplicar", "Importar"], "legenda": "Os três caminhos de um registro novo"}}], "lead": "Registro novo nasce hoje, no fuso da clínica"}, {"icone": "pencil", "rotulo": "Alterar data", "titulo": "Só a ação humana de data move o dia", "quadros": [{"figura": {"pecas": [{"icone": "user"}, {"seta": true}, {"texto": "ação de data"}, {"seta": true}, {"texto": "dia novo"}]}}]}, {"icone": "note", "titulo": "Criado em e Editado em são auditoria", "lead": "Nenhuma das duas serve como dia da consulta"}]}, "tela": {"titulo": "A lista mostra o dia do atendimento", "versao": "decidida", "descricao": "Os registros do paciente com o DS do DietFlow, na forma que a lei do dia do registro fechou.", "quadros": [{"titulo": "Registros do paciente", "prototipo": [{"RegistroCard": {"title": "Anamnese inicial", "clinicalDate": "2026-10-12", "clinicalDateLabel": "data da consulta", "metadata": [{"icon": "lucide:list", "label": "14 blocos"}], "createdAt": "12/10/2026", "editedAt": "15/10/2026", "onEdit": true}}, {"RegistroCard": {"title": "Avaliação antropométrica", "clinicalDate": "2026-09-28", "clinicalDateLabel": "data da avaliação", "metadata": [{"icon": "lucide:scale", "label": "68,4 kg"}], "createdAt": "28/09/2026", "onEdit": true}}], "fatos": [{"titulo": "Dia no bloco", "texto": "O bloco de data é a data clínica, não a data de criação.", "lei": 1}, {"titulo": "Ação de data", "texto": "O calendário do card é a única ação que move o dia.", "lei": 1}, {"titulo": "Auditoria no rodapé", "texto": "Criado em e Editado em ficam embaixo, como auditoria.", "lei": 1}]}]}, "leis": [{"data": "23/11/2026", "lei": "O dia do registro nasce hoje no fuso da clínica e só a ação humana de data o move.", "fonte": ".context/leis.yaml do DietFlow, lei dia-do-registro"}]});</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "didatica",
+  "displayName": "Didática Minimalista",
+  "version": "0.3.1",
+  "description": "Páginas didáticas montadas de um JSON conferido: Aula, Na tela (o protótipo idealizado com o DS do DietFlow), Dúvidas (escolha com recomendada, comentário e resumo para copiar), Leis e Roadmap. A casca é o DS Didática Minimalista; o miolo é o DS do DietFlow.",
+  "author": {
+    "name": "Marco Antonio",
+    "url": "https://github.com/nmarcofernandess"
+  },
+  "license": "MIT",
+  "keywords": [
+    "didatica",
+    "decisoes",
+    "aula",
+    "design-system",
+    "html"
+  ],
+  "skills": "./skills/",
+  "repository": "https://github.com/nmarcofernandess/didatica"
+}
