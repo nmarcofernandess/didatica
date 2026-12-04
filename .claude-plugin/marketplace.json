@@ -10,7 +10,7 @@
       "name": "didatica",
       "source": "./plugins/didatica",
       "description": "Páginas didáticas montadas de um JSON conferido: Aula, Na tela, Dúvidas com recomendada, Leis e Roadmap. Casca no DS Didática Minimalista; o que representa o produto usa o DS do DietFlow.",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "author": {
         "name": "Marco Antonio",
         "url": "https://github.com/nmarcofernandess"

@@ -2628,9 +2628,31 @@ try { window.__dcHostRuntime = true; } catch (e) {};
     Guard.prototype.render = function () { return this.state.e ? R.createElement('p', { className: 'dm-df__err' }, 'O protótipo não montou: ' + this.state.e.message) : this.props.children; };
     return Guard;
   }
+  /* Figura não rouba foco. O modal do DS do DietFlow foca um botão quando monta e prende o foco dentro dele: a página abria
+     rolada até o modal e, depois de usar o modal, o foco voltava para ele. Um miolo só recebe foco programático logo depois
+     de um gesto da pessoa (clique ou tecla há menos de 600 ms) dentro dele mesmo. O foco que o navegador dá no clique e no
+     Tab não passa por aqui. */
+  var guarda = false;
+  function semRoubo() {
+    if (guarda) return; guarda = true;
+    var gesto = 0, alvo = null, y = window.scrollY, x = window.scrollX;
+    function miolo(el) { return el && el.closest ? el.closest('[data-df]') : null; }
+    function pode(el) { var m = miolo(el); return !m || (m === alvo && Date.now() - gesto < 600); }
+    ['pointerdown', 'keydown'].forEach(function (t) {
+      document.addEventListener(t, function (e) { gesto = Date.now(); alvo = miolo(t === 'keydown' ? document.activeElement : e.target); }, true);
+    });
+    var focar = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function () { if (pode(this)) return focar.apply(this, arguments); };
+    window.addEventListener('scroll', function () { y = window.scrollY; x = window.scrollX; }, { passive: true });
+    document.addEventListener('focusin', function (e) {
+      if (Date.now() - gesto < 600 || !miolo(e.target)) return;
+      e.target.blur(); window.scrollTo(x, y);
+    }, true);
+  }
   function mountDf(scope) {
     var els = scope.querySelectorAll('[data-df]:not([data-on])');
     if (!els.length) return;
+    semRoubo();
     if (!window.DietFlow || !window.ReactDOM) { [].forEach.call(els, function (el) { el.textContent = 'Falta o DS do DietFlow nesta página.'; }); return; }
     [].forEach.call(els, function (el) {
       el.setAttribute('data-on', ''); el.setAttribute('data-theme', dfTheme());

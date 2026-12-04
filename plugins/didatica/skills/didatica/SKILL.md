@@ -88,7 +88,7 @@ Se uma pergunta precisa de mais de 170 palavras para ser entendida, o que sobra 
 
 ## O que nunca fazer
 
-- Escrever HTML, CSS ou JS para a página, ou editar o HTML gerado.
+- Escrever HTML, CSS ou JS para a página, ou editar o HTML gerado. Isso inclui casca própria em volta dela: abas, iframe, botão de tema, página que junta duas páginas, protótipo montado fora de Na tela. Se uma aba não comporta o que o assunto pede, pare e diga a lacuna na entrega; ela é do plugin, não se resolve por fora.
 - Rodar `novo` antes de a pessoa aprovar a proposta, quando o pedido não disse as abas.
 - Desenhar o produto à mão ou com peças didáticas. O que é do produto é figura `dietflow`; a tela de hoje é `print`; `pecas`, `tabela` e `passos` são notação para o que não é tela.
 - Pôr os blocos em grade ou em caixas por obrigação: a abertura e o fecho são texto, e cada bloco tem só as regiões que a ideia pede.
@@ -97,3 +97,4 @@ Se uma pergunta precisa de mais de 170 palavras para ser entendida, o que sobra 
 - Perguntar na Dúvida o que uma lei, decreto ou doc já responde: isso é Lei.
 - Pintar de verde o que só foi lido: a evidência diz quanto cada afirmação foi provada.
 - Usar nome interno como rótulo ou título. O card usa o nome que a pessoa vê na tela ou diz na conversa; "Edição B", "gap", "FOC-E1" e nomes de função ficam na spec.
+- Simular com rótulo e subtítulo o que o plugin já tem: "Campo de batalha" como rótulo de card no lugar da aba Campo, SHA no subtítulo no lugar da `evidencia`. Confira a versão do plugin antes de começar; a que você tem pode ser antiga.

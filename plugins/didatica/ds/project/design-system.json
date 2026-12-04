@@ -13,9 +13,9 @@
   "groups": [],
   "lastChange": {
     "by": "Marco",
-    "at": "2026-12-04T10:54:28Z",
+    "at": "2026-12-04T11:21:22Z",
     "via": "Claude Code",
-    "note": "Tela é só a tela: o protótipo do DS do DietFlow, sem título, descrição nem fatos, e responde ao uso. Campos, chaves, caixas, abas, seleção de card e filtro guardam o valor; os pares valor e evento saem do index.d.ts do DS do DietFlow."
+    "note": "A figura do DS do DietFlow não rouba o foco da página: o modal que foca um botão ao montar não rola a página até ele nem puxa o foco de volta depois de usado. O check recusa ícone que o DS do DietFlow não tem."
   },
   "layout": "files",
   "libraries": [],

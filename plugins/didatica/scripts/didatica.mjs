@@ -3,17 +3,25 @@
 //   node didatica.mjs novo <doc.json> --abas a,b   começa um documento a partir do molde, só com as abas aprovadas no bootstrap
 //   node didatica.mjs check <doc.json>             confere o contrato; sai com 1 se algo passa do limite
 //   node didatica.mjs build <doc.json> [-o saida]  confere e monta um HTML único (DS, dados e prints embutidos)
-//   node didatica.mjs icones                       lista os nomes de ícone que o campo `icone` aceita
+//   node didatica.mjs icones [--dietflow]          lista os ícones da casca (campo `icone`) ou, com --dietflow, os do DS do DietFlow
 // Os limites abaixo são a fonte: os playbooks de cada aba (skills/didatica/playbooks/) e references/contrato.md os repetem.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(HERE, '..', 'ds', 'dist');
 const DFDIR = path.join(HERE, '..', 'ds', 'dietflow');
 const MOLDE = path.join(HERE, '..', 'references', 'molde.json');
 const DFNOMES = new Set(JSON.parse(fs.readFileSync(path.join(DFDIR, 'componentes.json'), 'utf8')));
+// Os ícones que o DS do DietFlow desenha: o mesmo dietflow.js que a página embute, lido uma vez e só se o documento usa ícone.
+// Ícone fora da lista vira um círculo genérico na tela.
+let dfIcones;
+function iconesDietFlow() {
+  if (!dfIcones) { const c = { console }; c.window = c; c.self = c; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(DFDIR, 'dietflow.js'), 'utf8'), c); dfIcones = new Set(c.DietFlow.ICON_NAMES); }
+  return dfIcones;
+}
 const ICONS = (() => { const g = {}; new Function('window', fs.readFileSync(path.join(DIST, 'didatica.js'), 'utf8'))(g); return g.Didatica.icons; })();
 
 const BANIDAS = ['incrível', 'revolucionário', 'revolucionária', 'simplesmente', 'basicamente', 'obviamente', 'perfeito', 'perfeita', 'poderoso', 'poderosa', 'robusto', 'robusta', 'mágica', 'mágico', 'claramente', 'certamente'];
@@ -102,6 +110,7 @@ function dfValor(v, q, cont) {
     if (n > 24) err(q, `${n} palavras (máx. 24 por texto do protótipo)`);
     if (/[<>]/.test(v)) err(q, 'sem HTML: escreva só o texto');
     if (/\p{Extended_Pictographic}/u.test(v)) err(q, 'sem emoji');
+    if (/^lucide:/.test(v) && !iconesDietFlow().has(v.slice(7))) err(q, `o DS do DietFlow não tem o ícone ${v}: a tela mostraria um círculo. Os nomes: node didatica.mjs icones --dietflow`);
     return;
   }
   if (Array.isArray(v)) return v.forEach((x, i) => dfValor(x, `${q}[${i}]`, cont));
@@ -369,8 +378,8 @@ function report(e) { console.error(`${e.length} ${e.length === 1 ? 'problema' : 
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [cmd, file, ...rest] = process.argv.slice(2);
-  if (cmd === 'icones') { console.log(ICONS.join('\n')); process.exit(0); }
-  if (!['novo', 'check', 'build'].includes(cmd) || !file) { console.error('uso: didatica.mjs novo <doc.json> --abas aula,leis  |  check|build <doc.json> [-o saida.html]  |  icones'); process.exit(2); }
+  if (cmd === 'icones') { console.log((file === '--dietflow' ? [...iconesDietFlow()].map((n) => `lucide:${n}`) : ICONS).join('\n')); process.exit(0); }
+  if (!['novo', 'check', 'build'].includes(cmd) || !file) { console.error('uso: didatica.mjs novo <doc.json> --abas aula,leis  |  check|build <doc.json> [-o saida.html]  |  icones [--dietflow]'); process.exit(2); }
   if (cmd === 'novo') novo(file, rest[0] === '--abas' ? rest[1] : undefined);
   else if (cmd === 'check') { const e = check(JSON.parse(fs.readFileSync(file, 'utf8')), path.dirname(path.resolve(file)), { dir: path.dirname(path.resolve(file)), arquivo: file }); if (e.length) { report(e); process.exit(1); } console.log('ok: o documento cumpre o contrato'); }
   else build(file, rest[0] === '-o' ? rest[1] : undefined);

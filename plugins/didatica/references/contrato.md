@@ -70,6 +70,8 @@ Um componente é `{"Nome": {props}}`; filhos vão em `props.children` (texto, co
 - O componente que tem par de valor e evento (`value` e `onValueChange`, `isSelected`, `selectedKey`...) responde ao uso sozinho: digitar, marcar, trocar de aba, selecionar. Escreva só o valor de partida. A lista está no playbook `na-tela`.
 - Ação (`onEdit`, `onPress`, qualquer outro `on*`) recebe `true`: o botão aparece e não faz nada. O modal fica aberto.
 - Sem `className`, `style` ou HTML: o DS do DietFlow se configura pelas props, não se redesenha.
+- Ícone é `lucide:nome`, dos que o DS do DietFlow tem (`node <plugin>/scripts/didatica.mjs icones --dietflow`). O check recusa os outros, que viram um círculo na tela.
+- A figura não rouba o foco da página: o modal que foca um botão ao montar não rola a página até ele.
 - Até 40 componentes por figura e 24 palavras por texto. Use o componente mais específico do DS (o `RegistroCard`, não um `BaseCard` montado à mão) e a copy do produto.
 
 ### Peças
