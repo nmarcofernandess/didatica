@@ -50,7 +50,7 @@ Comando: node <plugin>/scripts/didatica.mjs novo <assunto>.json --abas <abas>
    | Na mesa | [na-mesa](playbooks/na-mesa.md) | a pergunta que a pessoa fez e não é escolha: a resposta em uma linha e a evidência |
    | Dúvidas | [duvidas](playbooks/duvidas.md) | só a escolha aberta que o código espera, uma pergunta por card |
    | Leis | [leis](playbooks/leis.md) | o que já foi decidido, com data e fonte |
-   | Roadmap | [roadmap](playbooks/roadmap.md) | as etapas, quem faz e quando cada uma está pronta |
+   | Roadmap | [roadmap](playbooks/roadmap.md) | as etapas, o que cada uma entrega, quando está pronta, as atualizações e as fontes |
 
    Os campos comuns (figuras, evidência, texto) estão em `references/contrato.md`. Num documento que já existe, edite por trecho (o item novo, o campo que mudou), nunca reescrevendo o arquivo inteiro: outra pessoa pode estar no mesmo documento.
 3. **Confira**: `node <plugin>/scripts/didatica.mjs check <assunto>.json`. Repita até sair "ok". Um limite estourado se resolve cortando, nunca mudando de campo. O check aponta todo texto que ainda é do molde.

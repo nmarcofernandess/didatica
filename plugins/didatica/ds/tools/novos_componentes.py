@@ -82,13 +82,6 @@ COMPS = {
   '**Faça:** Badge diz a natureza ("Exemplo idealizado"); a ação é sempre Button.\n**Evite:** Badge fingindo botão; ação solta no meio do texto.',
   '<header class="dm-screenhead"><div class="dm-screenhead__main"><div class="dm-screenhead__row"><h2 class="dm-screenhead__title">Do focal à seção do proof</h2><span class="dm-badge">Exemplo idealizado</span></div>'
   '<p class="dm-screenhead__desc">Uma linha que diz o que a tela mostra e o que dá para fazer.</p></div><div class="dm-screenhead__actions"><button class="dm-btn dm-btn--tertiary">' + SVG['reset'] + 'Recomeçar</button></div></header>'),
- 'Step': (F, 300,
-  'Um passo de roadmap: número, título, quem faz, estado, entrega e quando está pronto.',
-  '**Quando usar:** em sequência de etapas com dono.\n\n**O que você fornece:** `ol.dm-steps-list` > `li.dm-step` (`--done`, `--now` ou nada para próximo) com `.dm-step__n` e `.dm-step__body` (`__head` com `__title` e `__chips` de Badge; `dl.dm-step__kv`).\n\n**Evite:** etapa sem dono ou sem "pronto quando".',
-  '<ol class="dm-steps-list"><li class="dm-step dm-step--done"><span class="dm-step__n">E1</span><div class="dm-step__body"><div class="dm-step__head"><h4 class="dm-step__title">Aula montada</h4><div class="dm-step__chips"><span class="dm-badge">Claude</span><span class="dm-badge dm-badge--success">Feito</span></div></div></div></li>'
-  '<li class="dm-step dm-step--now"><span class="dm-step__n">E2</span><div class="dm-step__body"><div class="dm-step__head"><h4 class="dm-step__title">Design system publicado</h4><div class="dm-step__chips"><span class="dm-badge">Claude</span><span class="dm-badge dm-badge--solid">Agora</span></div></div>'
-  '<dl class="dm-step__kv"><dt>Entrega</dt><dd>Fonte versionada e vitrine sincronizada.</dd><dt>Pronto quando</dt><dd>O board carrega o DS em vez de cópia.</dd></dl></div></li>'
-  '<li class="dm-step"><span class="dm-step__n">E3</span><div class="dm-step__body"><div class="dm-step__head"><h4 class="dm-step__title">Codex usa o pacote</h4><div class="dm-step__chips"><span class="dm-badge">Codex</span><span class="dm-badge dm-badge--outline">Próximo</span></div></div></div></li></ol>'),
  'GraphPieces': (P, 200,
   'As peças do grafo de testes: focal, core, gate, artefato e seção do proof. Forma é o tipo, cor é o domínio, nome é o lugar.',
   '**Quando usar:** para desenhar o caminho de um teste até a prova.\n\n**O que você fornece:** cada peça dentro de `.dm-g` com `--tone` (a cor do domínio, definida pelo consumidor):\n'

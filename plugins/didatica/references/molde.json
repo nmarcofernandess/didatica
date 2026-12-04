@@ -279,44 +279,56 @@
   ],
   "roadmap": {
     "titulo": "O caminho até a entrega",
-    "descricao": "As etapas na ordem, com quem faz e quando cada uma está pronta.",
+    "descricao": "As etapas que levam à entrega, o que cada uma entrega e quando está pronta.",
+    "repo": "https://github.com/dono/repositorio/blob/dev",
     "etapas": [
       {
         "id": "E1",
         "titulo": "Etapa já entregue",
-        "quem": ["Quem faz"],
         "estado": "feito",
         "entrega": "O que a etapa entrega, em até trinta palavras.",
         "pronto": "Como se sabe que ficou pronta, em até vinte palavras.",
         "evidencia": "dev",
-        "ref": "SHA ou PR"
+        "ref": "SHA ou PR",
+        "atualizacoes": [
+          {"data": "03/12/2026", "texto": "O que mudou na etapa nesse dia e a prova, em até quarenta palavras."}
+        ],
+        "fontes": [
+          {"rotulo": "PR da integração", "link": "https://endereco.do/pull-request"}
+        ]
       },
       {
         "id": "E2",
         "titulo": "Etapa em andamento",
-        "quem": ["Quem faz", "Quem revisa"],
         "estado": "agora",
         "entrega": "O que a etapa entrega, em até trinta palavras.",
-        "depende": "A etapa da qual esta depende",
+        "depende": ["E1"],
         "pronto": "Como se sabe que ficou pronta, em até vinte palavras.",
         "evidencia": "candidata",
-        "ref": "SHA ou PR"
+        "ref": "SHA ou PR",
+        "atualizacoes": [
+          {"data": "04/12/2026", "texto": "A atualização mais nova vem primeiro: o que avançou e o que falta."},
+          {"data": "02/12/2026", "texto": "Uma atualização anterior da mesma etapa."}
+        ],
+        "fontes": [
+          {"rotulo": "Spec da entrega", "link": "caminho/da/spec/SPEC.md"},
+          {"rotulo": "Plano da entrega", "link": "caminho/da/spec/PLAN.md"}
+        ]
       },
       {
         "id": "E3",
         "titulo": "Etapa seguinte",
-        "quem": ["Quem faz"],
         "estado": "proximo",
         "entrega": "O que a etapa entrega, em até trinta palavras.",
-        "depende": "A etapa da qual esta depende",
+        "depende": ["E2"],
         "pronto": "Como se sabe que ficou pronta, em até vinte palavras."
       },
       {
         "id": "E4",
         "titulo": "Etapa para depois",
-        "quem": ["Quem faz"],
         "estado": "depois",
         "entrega": "O que a etapa entrega, em até trinta palavras.",
+        "depende": ["E2", "E3"],
         "pronto": "Como se sabe que ficou pronta, em até vinte palavras."
       }
     ]

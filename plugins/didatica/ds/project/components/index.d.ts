@@ -2,7 +2,7 @@
 export type IconName =
   | 'check' | 'clock' | 'bolt' | 'lock' | 'ticket' | 'window' | 'bug' | 'flask' | 'cloud' | 'brush'
   | 'pencil' | 'file' | 'note' | 'terminal' | 'mail' | 'search' | 'chart' | 'card' | 'image' | 'layout'
-  | 'store' | 'palette' | 'userplus' | 'user' | 'forbid' | 'merge' | 'hammer' | 'sun' | 'moon' | 'hourglass';
+  | 'store' | 'palette' | 'userplus' | 'user' | 'forbid' | 'merge' | 'hammer' | 'sun' | 'moon' | 'link' | 'chevron' | 'hourglass';
 
 export interface Didatica {
   /** Devolve o SVG de traço do ícone como string, com a classe `dm-icon` (+ `extraClass`, ex.: `"c-blue dm-icon--sm"`). */
@@ -58,7 +58,7 @@ export interface ScreenHeaderProps { title: string; badge?: string; description:
 export interface DecisionItem { id: string; short: string; q: string; ctx?: string; rec?: string; opts: { key: string; title: string; fig?: string; text: string; rec?: boolean }[] }
 export interface DecisionState { ans?: Record<string, string | undefined>; com?: Record<string, string>; at?: string; copied?: number }
 export interface DecisionProps { items: DecisionItem[]; title?: string; desc?: string; label?: string }
-export interface StepProps { n: string; title: string; state: 'done' | 'now' | 'next'; who: string; kv: [string, string][] }
+export interface GoalProps { id: string; title: string; state: 'feito' | 'agora' | 'proximo' | 'depois'; delivers: string; kv: [string, string][]; updates?: { date: string; text: string }[]; sources?: { label: string; link: string }[] }
 export interface GraphPiecesProps { focal?: string; core?: string; gate?: string; artifact?: 'pdf' | 'print' | 'registro'; section?: [string, string]; tone?: string }
 
 /* ---------- Página didática (plugin didatica) ---------- */
@@ -74,7 +74,7 @@ export interface DidaticaDoc {
   tela?: TelaProps;
   duvidas?: { titulo?: string; descricao?: string; itens: { id: string; curto: string; pergunta: string; caso: string; importa: string; figura?: Figura; opcoes: { chave: string; titulo: string; figura: Figura; efeito: string; recomendada?: boolean }[]; recomendacao: string }[] };
   leis?: LawsProps['leis'];
-  roadmap?: { titulo: string; descricao: string; etapas: { id: string; titulo: string; quem: string[]; estado: 'feito' | 'agora' | 'proximo' | 'depois'; entrega: string; depende?: string; pronto: string }[] };
+  roadmap?: { titulo: string; descricao: string; repo?: string; etapas: { id: string; titulo: string; estado: 'feito' | 'agora' | 'proximo' | 'depois'; entrega: string; depende?: string[]; pronto: string; evidencia?: 'lido' | 'candidata' | 'dev' | 'publicado'; ref?: string; atualizacoes?: { data: string; texto: string }[]; fontes?: { rotulo: string; link: string }[] }[] };
   /** Preenchido pelo build: caminho do print → data URI. */
   assets?: Record<string, string>;
 }

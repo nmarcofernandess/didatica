@@ -45,10 +45,10 @@ A, Z = '  /* <src> */\n', '  /* </src> */\n'
 if A not in s:
     s = s.replace('  var classes = {', A + Z + '  var classes = {', 1)
 s = s[:s.index(A) + len(A)] + src + s[s.index(Z):]
-for name in ('Concept', 'Figure', 'Motor', 'Campo', 'Tela', 'Mesa', 'Laws', 'Page'):
+for name in ('Concept', 'Figure', 'Motor', 'Campo', 'Tela', 'Mesa', 'Laws', 'Goal', 'Page'):
     if '{"name":"%s"}' % name not in s:
         s = s.replace(']} */', ',{"name":"%s"}]} */' % name, 1)
-add = {'Concept': 'dm-concept', 'Figure': 'dm-fig', 'Motor': 'dm-motor', 'Campo': 'dm-cena', 'Tela': 'dm-tela', 'Mesa': 'dm-mesa', 'Laws': 'dm-laws', 'Page': 'dm-doc'}
+add = {'Concept': 'dm-concept', 'Figure': 'dm-fig', 'Motor': 'dm-motor', 'Campo': 'dm-cena', 'Tela': 'dm-tela', 'Mesa': 'dm-mesa', 'Laws': 'dm-laws', 'Goal': 'dm-goal', 'Page': 'dm-doc'}
 import re as _re
 m = _re.search(r'var classes = \{(.*?)\};', s)
 cur = m.group(1)

@@ -47,7 +47,7 @@ Diz quanto uma afirmação foi provada. Vale no bloco da Aula que descreve o com
 | `dev` | integrado em dev | obrigatória: SHA ou PR do merge |
 | `publicado` | no ar | obrigatória: SHA ou endereço |
 
-`ref` tem até 4 palavras. Só `dev` e `publicado` ficam verdes: ler o código basta para desenhar, não para pintar de verde. Merge de documento, prova na candidata, integração e deploy são níveis diferentes.
+`ref` tem até 4 palavras. No Roadmap a evidência aparece como frase, em Prova, e não como chip. Só `dev` e `publicado` ficam verdes: ler o código basta para desenhar, não para pintar de verde. Merge de documento, prova na candidata, integração e deploy são níveis diferentes.
 
 ## Figuras
 

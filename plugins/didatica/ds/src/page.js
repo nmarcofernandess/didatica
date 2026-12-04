@@ -10,7 +10,6 @@
   var GTONE = { neutro: 'var(--muted)', accent: 'var(--accent)', sucesso: 'var(--success)', aviso: 'var(--warning)', perigo: 'var(--danger)', b: 'var(--actor-b)', c: 'var(--actor-c)' };
   var TABS = [['aula', 'Aula'], ['motor', 'Motor'], ['campo', 'Campo de batalha'], ['tela', 'Na tela'], ['mesa', 'Na mesa'], ['duvidas', 'Dúvidas'], ['leis', 'Leis'], ['roadmap', 'Roadmap']];
   var EVID = { lido: ['Só leitura', ''], candidata: ['Candidata', ' dm-badge--outline'], dev: ['Em dev', ' dm-badge--success'], publicado: ['Publicado', ' dm-badge--success'] };
-  var ESTADO = { feito: ['Feito', ' dm-badge--success', ' dm-step--done'], agora: ['Agora', ' dm-badge--solid', ' dm-step--now'], proximo: ['Próximo', ' dm-badge--outline', ''], depois: ['Depois', '', ''] };
   var VERSAO = { recomendada: 'Versão recomendada', decidida: 'Versão decidida' };
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function gt(t) { return GTONE[t] || GTONE.accent; }
@@ -242,13 +241,60 @@
       return '<li class="dm-law"><span class="dm-law__d"><b class="dm-law__n">' + (i + 1) + '</b>' + esc(x.data) + '</span><p class="dm-law__r">' + esc(x.lei) + '</p><p class="dm-law__s">' + esc(x.fonte) + '</p></li>';
     }).join('') + '</ol>';
   }
+  /* Roadmap: cada etapa é um goal que abre e fecha. Fechada, diz o que entrega e quando mexeu por último;
+     aberta, traz quando está pronta, de quem depende, a prova, o fio de atualizações e as fontes (spec, plano, PR).
+     Sem chips: o estado é o grupo e o marcador da etapa, a prova é uma frase. As feitas ficam recolhidas no fim. */
+  var GRUPO = [['agora', 'Agora'], ['proximo', 'Próximas'], ['depois', 'Depois'], ['feito', 'Feitas']];
+  var PROVA = { lido: 'Desenhado pela leitura, sem prova de uso', candidata: 'Provado numa candidata, ainda fora de dev', dev: 'Integrado em dev', publicado: 'No ar' };
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+  function fonteHtml(f, repo) {
+    var ext = /^https:\/\//.test(f.link), href = ext ? f.link : (repo ? repo.replace(/\/+$/, '') + '/' + f.link : '');
+    var corpo = icon(ext ? 'link' : 'file', 'dm-fonte__i') + '<span class="dm-fonte__t">' + esc(f.rotulo) + '</span><span class="dm-fonte__h">' + esc(ext ? f.link.replace(/^https:\/\/(www\.)?/, '') : f.link) + '</span>';
+    return '<li>' + (href ? '<a class="dm-fonte" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + corpo + '</a>' : '<span class="dm-fonte">' + corpo + '</span>') + '</li>';
+  }
+  function fioHtml(us) {
+    var item = function (u) { return '<li class="dm-fio__i"><time class="dm-fio__d">' + esc(u.data) + '</time><p class="dm-fio__t">' + esc(u.texto) + '</p></li>'; };
+    var mais = us.slice(3);
+    return '<ol class="dm-fio">' + us.slice(0, 3).map(item).join('') + '</ol>' + (mais.length ? '<details class="dm-fio__mais"><summary>' + (mais.length === 1 ? 'Mostrar a anterior' : 'Mostrar as ' + mais.length + ' anteriores') + '</summary><ol class="dm-fio">' + mais.map(item).join('') + '</ol></details>' : '');
+  }
+  function goalHtml(e, porId, repo) {
+    var us = e.atualizacoes || [], fs = e.fontes || [], dep = e.depende || [];
+    var meta = [dep.length ? 'Depende de ' + dep.join(', ') : '', us.length ? 'Atualizada em ' + us[0].data.slice(0, 5) : '', fs.length ? plural(fs.length, 'fonte', 'fontes') : ''].filter(Boolean).join(' · ');
+    var kv = '<dt>Pronto quando</dt><dd>' + esc(e.pronto) + '</dd>' +
+      (dep.length ? '<dt>Depende de</dt><dd class="dm-goal__deps">' + dep.map(function (d) { return '<a href="#etapa-' + esc(d) + '">' + esc(d) + (porId[d] ? ' · ' + esc(porId[d].titulo) : '') + '</a>'; }).join('') + '</dd>' : '') +
+      (e.evidencia ? '<dt>Prova</dt><dd>' + PROVA[e.evidencia] + (e.ref ? ' · <span class="dm-ev__ref">' + esc(e.ref) + '</span>' : '') + '</dd>' : '');
+    return '<details class="dm-goal dm-goal--' + esc(e.estado) + '" id="etapa-' + esc(e.id) + '"' + (e.estado === 'agora' ? ' open' : '') + '>' +
+      '<summary class="dm-goal__sum"><span class="dm-goal__mk" aria-hidden="true">' + (e.estado === 'feito' ? icon('check') : '') + '</span>' +
+      '<span class="dm-goal__main"><span class="dm-goal__top"><span class="dm-goal__id">' + esc(e.id) + '</span><span class="dm-goal__t">' + esc(e.titulo) + '</span></span>' +
+      '<span class="dm-goal__e">' + esc(e.entrega) + '</span>' + (meta ? '<span class="dm-goal__meta">' + esc(meta) + '</span>' : '') + '</span>' + icon('chevron', 'dm-goal__chev') + '</summary>' +
+      '<div class="dm-goal__body"><dl class="dm-step__kv">' + kv + '</dl>' +
+      (us.length ? '<section class="dm-goal__sec"><p class="dm-overline">Atualizações</p>' + fioHtml(us) + '</section>' : '') +
+      (fs.length ? '<section class="dm-goal__sec"><p class="dm-overline">Fontes</p><ul class="dm-fontes">' + fs.map(function (f) { return fonteHtml(f, repo); }).join('') + '</ul></section>' : '') + '</div></details>';
+  }
   function roadHtml(r) {
-    return head(r.titulo, null, r.descricao) + '<ol class="dm-steps-list">' + r.etapas.map(function (e) {
-      var s = ESTADO[e.estado] || ESTADO.depois;
-      return '<li class="dm-step' + s[2] + '"><span class="dm-step__n">' + esc(e.id) + '</span><div class="dm-step__body"><div class="dm-step__head"><h3 class="dm-step__title">' + esc(e.titulo) + '</h3><div class="dm-step__chips">' +
-        e.quem.map(function (q) { return '<span class="dm-badge">' + esc(q) + '</span>'; }).join('') + '<span class="dm-badge' + s[1] + '">' + s[0] + '</span>' + ev(e) + '</div></div>' +
-        '<dl class="dm-step__kv"><dt>Entrega</dt><dd>' + esc(e.entrega) + '</dd>' + (e.depende ? '<dt>Depende de</dt><dd>' + esc(e.depende) + '</dd>' : '') + '<dt>Pronto quando</dt><dd>' + esc(e.pronto) + '</dd></dl></div></li>';
-    }).join('') + '</ol>';
+    var porId = {}, feitas = 0, n = r.etapas.length;
+    r.etapas.forEach(function (e) { porId[e.id] = e; if (e.estado === 'feito') feitas++; });
+    var pct = Math.round(feitas / n * 100);
+    var barra = '<div class="dm-progressbar dm-road__bar' + (feitas === n ? ' dm-progressbar--success' : '') + '" role="progressbar" aria-label="Etapas feitas" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + feitas + '">' +
+      '<span class="dm-progressbar__label">Feitas</span><span class="dm-progressbar__out">' + feitas + ' de ' + n + '</span><span class="dm-progressbar__track"><span class="dm-progressbar__fill" style="width:' + pct + '%"></span></span></div>';
+    return head(r.titulo, null, r.descricao) + barra + GRUPO.map(function (g) {
+      var es = r.etapas.filter(function (e) { return e.estado === g[0]; });
+      if (!es.length) return '';
+      var lista = '<div class="dm-goals">' + es.map(function (e) { return goalHtml(e, porId, r.repo); }).join('') + '</div>';
+      return g[0] === 'feito' ? '<details class="dm-road__g dm-road__feitas"><summary class="dm-overline">' + g[1] + ' · ' + es.length + '</summary>' + lista + '</details>'
+        : '<section class="dm-road__g"><p class="dm-overline">' + g[1] + ' · ' + es.length + '</p>' + lista + '</section>';
+    }).join('');
+  }
+  /* Um link para outra etapa abre a etapa (e o grupo das feitas, se for o caso) antes de rolar até ela. */
+  function abreEtapa(root) {
+    root.addEventListener('click', function (evt) {
+      var a = evt.target.closest && evt.target.closest('a[href^="#etapa-"]'); if (!a) return;
+      var alvo = document.getElementById(a.getAttribute('href').slice(1)); if (!alvo) return;
+      evt.preventDefault();
+      for (var n = alvo; n && n !== root; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
+      alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      var s = alvo.querySelector('summary'); if (s) s.focus({ preventScroll: true });
+    });
   }
 
   function domH(tag, props) {
@@ -287,7 +333,7 @@
       (doc.duvidas ? '<section class="dm-doc__sec dm-decision-host" data-sec="duvidas"><div data-d="head"></div><div data-d="tabs"></div><div data-d="body"></div></section>' : '') +
       (doc.leis ? '<section class="dm-doc__sec" data-sec="leis">' + leisHtml(doc.leis) + '</section>' : '') +
       (doc.roadmap ? '<section class="dm-doc__sec" data-sec="roadmap">' + roadHtml(doc.roadmap) + '</section>' : '') + '</div>';
-    cropPrints(root); mountDf(root); followTheme(root);
+    cropPrints(root); mountDf(root); followTheme(root); if (doc.roadmap) abreEtapa(root);
     function save() { try { localStorage.setItem(KEY, JSON.stringify({ tab: st.tab, ans: st.ans, com: st.com, at: st.at })); } catch (e) {} }
     function set(p) { var moved = p.tab && p.tab !== st.tab; Object.assign(st, p); save(); draw(); if (moved) window.scrollTo(0, 0); }
     function draw() {

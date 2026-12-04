@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "didatica",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "description": "Páginas didáticas montadas de um JSON conferido: Aula, Na tela, Dúvidas com recomendada, Leis e Roadmap. Casca no DS Didática Minimalista; o que representa o produto usa o DS do DietFlow.",
       "source": {
         "source": "local",

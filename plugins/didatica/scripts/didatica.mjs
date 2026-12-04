@@ -301,26 +301,55 @@ function checkLeis(l, p) {
     txt(x.lei, `${q}.lei`, 20); txt(x.fonte, `${q}.fonte`, 16);
   });
 }
+const dataNum = (d) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d || ''); return m ? Number(m[3] + m[2] + m[1]) : null; };
+function link(v, q) {
+  if (typeof v !== 'string' || !v) return err(q, 'obrigatório: endereço https ou caminho no repositório');
+  if (/\s/.test(v)) return err(q, 'sem espaços');
+  if (/^https:\/\/[^/\s]+\.[^/\s]+/.test(v)) return;
+  if (/^[a-z]+:/i.test(v)) return err(q, 'endereço começa com https://');
+  if (v.startsWith('/') || v.split('/').includes('..')) err(q, 'caminho relativo à raiz do repositório, sem "/" no começo e sem ".."');
+}
 function checkRoadmap(r, p) {
-  so(r, p, ['titulo', 'descricao', 'etapas']); txt(r.titulo, `${p}.titulo`, 6, { afirma: true }); txt(r.descricao, `${p}.descricao`, 16);
-  lista(r.etapas, `${p}.etapas`, 1, 12).forEach((e, i) => {
-    const q = `${p}.etapas[${i}]`; so(e, q, ['id', 'titulo', 'quem', 'estado', 'entrega', 'depende', 'pronto', 'evidencia', 'ref']);
+  so(r, p, ['titulo', 'descricao', 'repo', 'etapas']); txt(r.titulo, `${p}.titulo`, 6, { afirma: true }); txt(r.descricao, `${p}.descricao`, 16);
+  if (r.repo !== undefined && !/^https:\/\/[^/\s]+\.[^\s]+$/.test(r.repo)) err(`${p}.repo`, 'endereço https da pasta do repositório onde os caminhos das fontes começam: https://github.com/dono/repo/blob/dev');
+  const etapas = lista(r.etapas, `${p}.etapas`, 1, 12), ids = etapas.map((e) => isObj(e) && e.id);
+  etapas.forEach((e, i) => {
+    const q = `${p}.etapas[${i}]`; if (!so(e, q, ['id', 'titulo', 'estado', 'entrega', 'depende', 'pronto', 'evidencia', 'ref', 'atualizacoes', 'fontes'])) return;
     evid(e, q, false);
     if (e.estado === 'feito' && !['dev', 'publicado'].includes(e.evidencia)) err(`${q}.evidencia`, 'feito pede a entrega integrada: dev ou publicado, com a ref. Provado só na candidata ainda é agora');
     if (!/^[A-Za-z0-9.]{1,4}$/.test(e.id || '')) err(`${q}.id`, 'até 4 caracteres: E1, E2b');
+    else if (ids.indexOf(e.id) !== i) err(`${q}.id`, `repete o id ${e.id}`);
     txt(e.titulo, `${q}.titulo`, 6, { afirma: true });
-    lista(e.quem, `${q}.quem`, 1, 3).forEach((w, j) => txt(w, `${q}.quem[${j}]`, 2));
     if (!['feito', 'agora', 'proximo', 'depois'].includes(e.estado)) err(`${q}.estado`, 'feito, agora, proximo ou depois');
-    txt(e.entrega, `${q}.entrega`, 30); txt(e.depende, `${q}.depende`, 10, { opt: true }); txt(e.pronto, `${q}.pronto`, 20);
+    txt(e.entrega, `${q}.entrega`, 30); txt(e.pronto, `${q}.pronto`, 20);
+    if (e.depende !== undefined) lista(e.depende, `${q}.depende`, 1, 6).forEach((d, j) => {
+      if (d === e.id) err(`${q}.depende[${j}]`, 'a etapa não depende de si mesma');
+      else if (!ids.includes(d)) err(`${q}.depende[${j}]`, `o id de outra etapa deste roadmap (${[...new Set(ids.filter(Boolean))].join(', ')})`);
+    });
+    if (e.atualizacoes !== undefined) {
+      let antes = null;
+      lista(e.atualizacoes, `${q}.atualizacoes`, 1, 20).forEach((u, j) => {
+        const w = `${q}.atualizacoes[${j}]`; if (!so(u, w, ['data', 'texto'])) return;
+        const n = dataNum(u.data);
+        if (n === null) err(`${w}.data`, 'dd/mm/aaaa');
+        else if (antes !== null && n > antes) err(`${w}.data`, 'a mais nova vem primeiro');
+        if (n !== null) antes = n;
+        txt(u.texto, `${w}.texto`, 40);
+      });
+    }
+    if (e.fontes !== undefined) lista(e.fontes, `${q}.fontes`, 1, 8).forEach((f, j) => {
+      const w = `${q}.fontes[${j}]`; if (!so(f, w, ['rotulo', 'link'])) return;
+      txt(f.rotulo, `${w}.rotulo`, 4); link(f.link, `${w}.link`);
+    });
   });
 }
 // O molde ensina a forma com textos que descrevem cada campo. Um documento que ainda tem um desses textos
-// (de duas palavras para cima, em qualquer campo, inclusive no miolo) não foi escrito: o check aponta onde.
+// (de duas palavras para cima, ou um link e um caminho do molde, em qualquer campo, inclusive no miolo) não foi escrito: o check aponta onde.
 let moldeTextos;
 function textosDoMolde() {
   if (!moldeTextos) {
     moldeTextos = new Set();
-    const walk = (v) => { if (typeof v === 'string') { if (words(v) >= 2) moldeTextos.add(v.trim().toLowerCase()); } else if (Array.isArray(v)) v.forEach(walk); else if (isObj(v)) Object.values(v).forEach(walk); };
+    const walk = (v) => { if (typeof v === 'string') { if (words(v) >= 2 || /^https:\/\//.test(v) || /^[a-z][\w-]*\/\S*\.[a-z]+$/i.test(v)) moldeTextos.add(v.trim().toLowerCase()); } else if (Array.isArray(v)) v.forEach(walk); else if (isObj(v)) Object.values(v).forEach(walk); };
     walk(JSON.parse(fs.readFileSync(MOLDE, 'utf8')));
   }
   return moldeTextos;
