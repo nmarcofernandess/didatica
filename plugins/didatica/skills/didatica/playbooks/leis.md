@@ -1,6 +1,6 @@
 # Leis: o que já foi decidido
 
-Uma lei é uma decisão fechada, dita como regra em uma frase, com a data e de onde veio. As leis ficam numeradas na ordem em que aparecem; os fatos de Na tela citam a lei pelo número.
+Uma lei é uma decisão fechada, dita como regra em uma frase, com a data e de onde veio. As leis ficam numeradas na ordem em que aparecem; o protótipo de Na tela obedece a todas.
 
 ## Campos
 

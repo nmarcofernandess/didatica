@@ -1077,6 +1077,9 @@
 .dm-fig--df { padding: 0; background: none; }
 .dm-df--tela { padding: 24px; }
 @media (max-width: 520px) { .dm-df--tela { padding: 12px; } }
+/* Tela: só o protótipo idealizado, na versão recomendada ou decidida, montado com o DS do DietFlow, que responde ao uso. */
+.dm-tela { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.dm-tela > .dm-df { align-self: stretch; }
 .dm-df__err { margin: 0; font: 500 13px/1.4 var(--font-mono); color: var(--danger); }
 /* Print: o sistema de verdade. Recorte em % da imagem; marcas numeradas em % do recorte. */
 .dm-print { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
@@ -1084,18 +1087,6 @@
 .dm-print--crop img { position: absolute; max-width: none; }
 .dm-print__mk { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: var(--radius-full); background: var(--foreground); color: var(--background); font: 600 12px/1 var(--font-mono); box-shadow: 0 0 0 3px var(--background); cursor: pointer; padding: 0; transition: transform 150ms var(--dm-ease-smooth); }
 .dm-print__mk[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); transform: translate(-50%, -50%) scale(1.15); }
-
-/* Tela: o protótipo idealizado, na versão recomendada ou decidida, montado com o DS do DietFlow. Os fatos ao lado. */
-.dm-tela__q { display: flex; flex-direction: column; gap: var(--space-2); }
-.dm-tela { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: var(--space-4); align-items: start; }
-.dm-tela--solo { grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 900px) { .dm-tela { grid-template-columns: minmax(0, 1fr); } }
-.dm-tela__facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.dm-tela__fact { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); }
-.dm-tela__fact .dm-badge { margin-top: var(--space-1); }
-.dm-tela__n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--foreground); color: var(--background); font: 600 12px/1 var(--font-mono); }
-.dm-tela__ft { margin: 0; font: 600 14px/1.35 var(--font-sans); }
-.dm-tela__fx { margin: 2px 0 0; font: 400 13.5px/1.45 var(--font-sans); color: var(--muted); }
 
 /* Laws: o que já foi decidido. Data, a regra em uma frase, de onde veio. */
 .dm-laws { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-radius: var(--radius-3xl); background: var(--surface); box-shadow: var(--shadow-surface), inset 0 0 0 1px var(--border); overflow: hidden; }
@@ -1113,7 +1104,6 @@
 .dm-concept__ev { display: flex; padding: var(--space-3) var(--space-4) 0; }
 .dm-concept--solto .dm-concept__ev { padding-left: 0; padding-right: 0; }
 .dm-concept__ev + .dm-concept__head { padding-top: var(--space-2); }
-.dm-tela__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-1); }
 /* Página didática · Motor: o genérico em camadas, de cima para baixo, com a fronteira no fim */
 .dm-motor { display: flex; flex-direction: column; gap: var(--space-6); max-width: 880px; }
 .dm-motor__layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-6); }
@@ -2559,6 +2549,7 @@ try { window.__dcHostRuntime = true; } catch (e) {};
     return { head: head, tabs: bar, body: body, text: all };
   }
   /* <src> */
+  var VIVO = {"BaseCard":[["isExpanded","onToggleExpanded"]],"BaseContentCard":[["isSelected","onSelectionChange"]],"BaseEditableCard":[["isExpanded","onToggleExpanded"]],"BaseTabbedModal":[["selectedKey","onSelectedKeyChange"]],"CareTabs":[["selected","onChange"]],"Checkbox":[["isSelected","onValueChange"]],"CollapsibleGroupCard":[["isExpanded","onToggleExpanded"]],"DataCard":[["value","onInputChange"],["value","onNumericChange"],["value","onSelect"]],"FilterPopover":[["isOpen","onOpenChange"]],"Input":[["value","onValueChange"]],"InputField":[["value","onValueChange"]],"NavTabs":[["activeId","onSelectionChange"]],"NumericField":[["value","onValueChange"]],"RadioFilterPopover":[["value","onValueChange"]],"RegistroCard":[["isSelected","onSelectionChange"]],"SearchField":[["value","onChange"]],"SelectableChip":[["isSelected","onToggle"]],"Switch":[["isSelected","onValueChange"]],"Tabs":[["selectedKey","onSelectionChange"]],"WidgetCard":[["isExpanded","onToggleExpanded"]]};
   /* page: monta uma página didática a partir de um documento validado pelo plugin didatica.
      Abas fixas, na ordem: Aula, Motor, Campo de batalha, Na tela, Dúvidas, Leis, Roadmap (só as que o documento tem).
      Motor e Campo são o modo Arquitetura que te pariu: o genérico em camadas e os casos reais que o atacam.
@@ -2600,11 +2591,32 @@ try { window.__dcHostRuntime = true; } catch (e) {};
   function dfNode(n, key) {
     if (n == null || typeof n !== 'object') return n;
     if (Array.isArray(n)) return n.map(function (x, i) { return dfNode(x, i); });
-    var name = Object.keys(n)[0], src = n[name], props = key != null ? { key: key } : {};
+    var name = Object.keys(n)[0], src = n[name], props = {}, R = window.React;
     var C = name.split('.').reduce(function (o, k) { return o && o[k]; }, window.DietFlow);
     if (!C) throw new Error('componente que o DS do DietFlow não tem: ' + name);
     Object.keys(src).forEach(function (k) { props[k] = /^on[A-Z]/.test(k) && src[k] === true ? noop : dfVal(src[k]); });
-    return window.React.createElement(C, props);
+    if (VIVO[name]) return R.createElement(vivo(), { key: key, C: C, init: props, pares: VIVO[name] });
+    if (key != null) props.key = key;
+    return R.createElement(C, props);
+  }
+  /* O protótipo responde ao uso: o componente que tem par valor e evento (VIVO, tirado do index.d.ts do DS do DietFlow)
+     guarda o valor e o evento o troca. Digitar, marcar, trocar de aba e abrir o filtro funcionam; o resto das ações não faz nada. */
+  var Vivo = null;
+  function vivo() {
+    if (Vivo) return Vivo;
+    var R = window.React;
+    Vivo = function (p) {
+      var s = R.useState(p.init), cur = s[0], set = s[1], props = Object.assign({}, cur);
+      p.pares.forEach(function (par) {
+        var vira = /^onToggle/.test(par[1]);
+        if (vira && !(par[0] in p.init)) return; // sem o valor declarado, o componente decide o começo e cuida dele
+        props[par[1]] = function (x) {
+          set(function (c) { var o = Object.assign({}, c); o[par[0]] = vira ? !c[par[0]] : x && typeof x === 'object' && 'raw' in x ? x.value : x; return o; });
+        };
+      });
+      return R.createElement(p.C, props);
+    };
+    return Vivo;
   }
   var Guard = null;
   function guard() {
@@ -2711,15 +2723,10 @@ try { window.__dcHostRuntime = true; } catch (e) {};
       a.perguntas.map(function (q) { return '<div><dt>' + esc(q.p) + '</dt><dd>' + esc(q.r) + '</dd></div>'; }).join('') + '</dl></section>';
     return '<div class="dm-aula">' + open + cards + close + '</div>';
   }
-  function telaHtml(t, leis, est) {
-    return head(t.titulo, VERSAO[t.versao], t.descricao) + t.quadros.map(function (q) {
-      var fatos = (q.fatos || []).map(function (f, i) {
-        return '<li class="dm-tela__fact"><span class="dm-tela__n">' + (i + 1) + '</span><span><p class="dm-tela__ft">' + esc(f.titulo) + '</p><p class="dm-tela__fx">' + esc(f.texto) + '</p>' +
-          ((f.lei && leis) || (f.estado && est[f.estado]) ? '<span class="dm-tela__tags">' + (f.lei && leis ? '<span class="dm-badge" title="' + esc(leis[f.lei - 1].lei) + '">Lei ' + f.lei + '</span>' : '') + (f.estado && est[f.estado] ? chipEstado(est[f.estado]) : '') + '</span>' : '') + '</span></li>';
-      }).join('');
-      return '<section class="dm-tela__q"><p class="dm-overline">' + esc(q.titulo) + '</p><div class="dm-tela' + (fatos ? '' : ' dm-tela--solo') + '">' +
-        dfSlot(q.prototipo, ' dm-df--tela') + (fatos ? '<ol class="dm-tela__facts">' + fatos + '</ol>' : '') + '</div></section>';
-    }).join('');
+  /* Na tela é só a tela: o protótipo, que responde ao uso, e a versão. A explicação mora nas outras abas. */
+  function telaHtml(t) {
+    return '<div class="dm-tela"><span class="dm-badge dm-tela__v">' + VERSAO[t.versao] + '</span>' +
+      t.quadros.map(function (q) { return dfSlot(q.prototipo, ' dm-df--tela'); }).join('') + '</div>';
   }
   function motorHtml(m, assets) {
     var layers = m.camadas.map(function (c, i) {
@@ -2789,7 +2796,7 @@ try { window.__dcHostRuntime = true; } catch (e) {};
       (doc.aula ? '<section class="dm-doc__sec" data-sec="aula">' + aulaHtml(doc.aula, assets) + '</section>' : '') +
       (doc.motor ? '<section class="dm-doc__sec" data-sec="motor">' + motorHtml(doc.motor, assets) + '</section>' : '') +
       (doc.campo && doc.motor ? '<section class="dm-doc__sec" data-sec="campo">' + campoHtml(doc.campo, doc.motor, est, assets) + '</section>' : '') +
-      (doc.tela ? '<section class="dm-doc__sec" data-sec="tela">' + telaHtml(doc.tela, doc.leis, est) + '</section>' : '') +
+      (doc.tela ? '<section class="dm-doc__sec" data-sec="tela">' + telaHtml(doc.tela) + '</section>' : '') +
       (doc.duvidas ? '<section class="dm-doc__sec dm-decision-host" data-sec="duvidas"><div data-d="head"></div><div data-d="tabs"></div><div data-d="body"></div></section>' : '') +
       (doc.leis ? '<section class="dm-doc__sec" data-sec="leis">' + leisHtml(doc.leis) + '</section>' : '') +
       (doc.roadmap ? '<section class="dm-doc__sec" data-sec="roadmap">' + roadHtml(doc.roadmap) + '</section>' : '') + '</div>';
@@ -2821,6 +2828,6 @@ try { window.__dcHostRuntime = true; } catch (e) {};
   window.Didatica = api;
 })();
 </script>
-<script>Didatica.page(document.getElementById('didatica'), {"didatica":1,"id":"dia-do-registro","titulo":"O dia do registro","aula":{"tema":"O dia do registro é o dia do atendimento","onde":"Todo registro de paciente guarda o dia em que o atendimento aconteceu, separado das datas em que foi gravado.","pergunta":"De onde vem o dia de um registro e quem pode mudá-lo?","perguntas":[{"p":"Que dia um registro novo recebe?","r":"Hoje, no fuso da clínica, ao criar, duplicar ou importar."},{"p":"Quem muda o dia depois?","r":"Só a pessoa, pela ação de data do registro."}],"objetivos":["Achar o dia do registro no card da lista","Separar o dia do atendimento das datas de gravação"],"cards":[{"icone":"clock","rotulo":"Data clínica","titulo":"O dia do registro é o dia do atendimento","quadros":[{"figura":{"dietflow":{"RegistroCard":{"title":"Anamnese inicial","clinicalDate":"2026-10-12","clinicalDateLabel":"data da consulta","metadata":[{"icon":"lucide:list","label":"14 blocos"}],"createdAt":"12/10/2026","onEdit":true}}}}],"lead":"O bloco de data mostra o dia do atendimento"},{"solto":true,"quadros":[{"figura":{"passos":["Criar","Duplicar","Importar"],"legenda":"Os três caminhos de um registro novo"}}],"lead":"Registro novo nasce hoje, no fuso da clínica"},{"icone":"pencil","rotulo":"Alterar data","titulo":"Só a ação humana de data move o dia","quadros":[{"figura":{"pecas":[{"icone":"user"},{"seta":true},{"texto":"ação de data"},{"seta":true},{"texto":"dia novo"}]}}]},{"icone":"note","titulo":"Criado em e Editado em são auditoria","lead":"Nenhuma das duas serve como dia da consulta"}]},"tela":{"titulo":"A lista mostra o dia do atendimento","versao":"decidida","descricao":"Os registros do paciente com o DS do DietFlow, na forma que a lei do dia do registro fechou.","quadros":[{"titulo":"Registros do paciente","prototipo":[{"RegistroCard":{"title":"Anamnese inicial","clinicalDate":"2026-10-12","clinicalDateLabel":"data da consulta","metadata":[{"icon":"lucide:list","label":"14 blocos"}],"createdAt":"12/10/2026","editedAt":"15/10/2026","onEdit":true}},{"RegistroCard":{"title":"Avaliação antropométrica","clinicalDate":"2026-09-28","clinicalDateLabel":"data da avaliação","metadata":[{"icon":"lucide:scale","label":"68,4 kg"}],"createdAt":"28/09/2026","onEdit":true}}],"fatos":[{"titulo":"Dia no bloco","texto":"O bloco de data é a data clínica, não a data de criação.","lei":1},{"titulo":"Ação de data","texto":"O calendário do card é a única ação que move o dia.","lei":1},{"titulo":"Auditoria no rodapé","texto":"Criado em e Editado em ficam embaixo, como auditoria.","lei":1}]}]},"leis":[{"data":"23/11/2026","lei":"O dia do registro nasce hoje no fuso da clínica e só a ação humana de data o move.","fonte":".context/leis.yaml do DietFlow, lei dia-do-registro"}],"assets":{}});</script>
+<script>Didatica.page(document.getElementById('didatica'), {"didatica":1,"id":"dia-do-registro","titulo":"O dia do registro","aula":{"tema":"O dia do registro é o dia do atendimento","onde":"Todo registro de paciente guarda o dia em que o atendimento aconteceu, separado das datas em que foi gravado.","pergunta":"De onde vem o dia de um registro e quem pode mudá-lo?","perguntas":[{"p":"Que dia um registro novo recebe?","r":"Hoje, no fuso da clínica, ao criar, duplicar ou importar."},{"p":"Quem muda o dia depois?","r":"Só a pessoa, pela ação de data do registro."}],"objetivos":["Achar o dia do registro no card da lista","Separar o dia do atendimento das datas de gravação"],"cards":[{"icone":"clock","rotulo":"Data clínica","titulo":"O dia do registro é o dia do atendimento","quadros":[{"figura":{"dietflow":{"RegistroCard":{"title":"Anamnese inicial","clinicalDate":"2026-10-12","clinicalDateLabel":"data da consulta","metadata":[{"icon":"lucide:list","label":"14 blocos"}],"createdAt":"12/10/2026","onEdit":true}}}}],"lead":"O bloco de data mostra o dia do atendimento"},{"solto":true,"quadros":[{"figura":{"passos":["Criar","Duplicar","Importar"],"legenda":"Os três caminhos de um registro novo"}}],"lead":"Registro novo nasce hoje, no fuso da clínica"},{"icone":"pencil","rotulo":"Alterar data","titulo":"Só a ação humana de data move o dia","quadros":[{"figura":{"pecas":[{"icone":"user"},{"seta":true},{"texto":"ação de data"},{"seta":true},{"texto":"dia novo"}]}}]},{"icone":"note","titulo":"Criado em e Editado em são auditoria","lead":"Nenhuma das duas serve como dia da consulta"}]},"tela":{"versao":"decidida","quadros":[{"prototipo":[{"RegistroCard":{"title":"Anamnese inicial","clinicalDate":"2026-10-12","clinicalDateLabel":"data da consulta","metadata":[{"icon":"lucide:list","label":"14 blocos"}],"createdAt":"12/10/2026","editedAt":"15/10/2026","onEdit":true}},{"RegistroCard":{"title":"Avaliação antropométrica","clinicalDate":"2026-09-28","clinicalDateLabel":"data da avaliação","metadata":[{"icon":"lucide:scale","label":"68,4 kg"}],"createdAt":"28/09/2026","onEdit":true}}]}]},"leis":[{"data":"23/11/2026","lei":"O dia do registro nasce hoje no fuso da clínica e só a ação humana de data o move.","fonte":".context/leis.yaml do DietFlow, lei dia-do-registro"}],"assets":{}});</script>
 </body>
 </html>

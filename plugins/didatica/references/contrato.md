@@ -67,7 +67,8 @@ Um componente é `{"Nome": {props}}`; filhos vão em `props.children` (texto, co
 {"dietflow": {"Section": {"label": "Dados", "children": {"InputField": {"label": "Peso", "value": "68,4 kg", "mode": "preview"}}}}}
 ```
 
-- Ação (`onEdit`, `onPress`, qualquer `on*`) recebe `true`: o botão aparece e não faz nada.
+- O componente que tem par de valor e evento (`value` e `onValueChange`, `isSelected`, `selectedKey`...) responde ao uso sozinho: digitar, marcar, trocar de aba, selecionar. Escreva só o valor de partida. A lista está no playbook `na-tela`.
+- Ação (`onEdit`, `onPress`, qualquer outro `on*`) recebe `true`: o botão aparece e não faz nada. O modal fica aberto.
 - Sem `className`, `style` ou HTML: o DS do DietFlow se configura pelas props, não se redesenha.
 - Até 40 componentes por figura e 24 palavras por texto. Use o componente mais específico do DS (o `RegistroCard`, não um `BaseCard` montado à mão) e a copy do produto.
 

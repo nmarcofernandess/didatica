@@ -12,7 +12,7 @@ Só no modo Arquitetura que te pariu, e sempre junto com o Campo de batalha. O M
 | estado | `{id, nome, regra}` | `id` em minúsculas e hífen, único no Motor; `nome` até 4 palavras; `regra` até 20. Até 16 estados no Motor |
 | fronteira | `{nome, faz}` | `nome` até 3 palavras; `faz` até 16 |
 
-O `id` do estado é o endereço: as cenas do Campo apontam para ele em `estado`, e os fatos de Na tela também. A fronteira é onde a execução acontece fora da interface, como o servidor que revalida e grava; ela fica depois das camadas e não vira mais uma caixa de interface.
+O `id` do estado é o endereço: as cenas do Campo apontam para ele em `estado`. A fronteira é onde a execução acontece fora da interface, como o servidor que revalida e grava; ela fica depois das camadas e não vira mais uma caixa de interface.
 
 ## Como escrever
 

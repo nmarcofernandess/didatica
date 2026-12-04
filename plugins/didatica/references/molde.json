@@ -149,12 +149,27 @@
     ]
   },
   "tela": {
-    "titulo": "A tela na versão recomendada",
     "versao": "recomendada",
-    "descricao": "O protótipo idealizado com o DS do DietFlow, na versão que as Dúvidas recomendam ou as Leis decidiram.",
     "quadros": [
       {
-        "titulo": "O estado que importa",
+        "prototipo": {
+          "Section": {
+            "label": "Nome da seção na tela",
+            "children": {
+              "Section.Grid": {
+                "columns": 2,
+                "children": [
+                  {"InputField": {"label": "Nome do campo", "value": "Valor de exemplo"}},
+                  {"NumericField": {"label": "Campo numérico", "value": 68.4, "unit": "kg"}},
+                  {"Switch": {"isSelected": true, "children": "Opção que liga e desliga"}},
+                  {"Checkbox": {"isSelected": false, "children": "Opção que se marca"}}
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
         "prototipo": [
           {
             "RegistroCard": {
@@ -163,14 +178,11 @@
               "statusChips": [{"key": "estado", "label": "Estado do item", "color": "warning"}],
               "metadata": [{"icon": "lucide:list", "label": "Resumo do registro"}],
               "createdAt": "15/01/2026",
+              "showSelection": true,
+              "isSelected": false,
               "onEdit": true
             }
           }
-        ],
-        "fatos": [
-          {"titulo": "O que a pessoa vê", "texto": "A regra que isso cumpre, em até vinte palavras.", "lei": 1},
-          {"titulo": "A opção recomendada aplicada", "texto": "Fato sem lei: vem da opção recomendada nas Dúvidas."},
-          {"titulo": "O estado do motor na tela", "texto": "Como este módulo apresenta um estado do Motor, sem regra própria.", "estado": "estado-a"}
         ]
       }
     ]
@@ -224,7 +236,7 @@
       "lei": "A regra já decidida, numa frase de até vinte palavras.",
       "fonte": "De onde ela veio: a decisão, a fala ou o decreto"
     },
-    {"data": "04/12/2026", "lei": "Outra regra decidida; os fatos de Na tela citam a lei pelo número.", "fonte": "A fonte da segunda regra"}
+    {"data": "04/12/2026", "lei": "Outra regra decidida, que o protótipo de Na tela obedece.", "fonte": "A fonte da segunda regra"}
   ],
   "roadmap": {
     "titulo": "O caminho até a entrega",

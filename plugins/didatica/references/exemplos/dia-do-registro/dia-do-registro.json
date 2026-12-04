@@ -100,12 +100,9 @@
     ]
   },
   "tela": {
-    "titulo": "A lista mostra o dia do atendimento",
     "versao": "decidida",
-    "descricao": "Os registros do paciente com o DS do DietFlow, na forma que a lei do dia do registro fechou.",
     "quadros": [
       {
-        "titulo": "Registros do paciente",
         "prototipo": [
           {
             "RegistroCard": {
@@ -137,23 +134,6 @@
               "createdAt": "28/09/2026",
               "onEdit": true
             }
-          }
-        ],
-        "fatos": [
-          {
-            "titulo": "Dia no bloco",
-            "texto": "O bloco de data é a data clínica, não a data de criação.",
-            "lei": 1
-          },
-          {
-            "titulo": "Ação de data",
-            "texto": "O calendário do card é a única ação que move o dia.",
-            "lei": 1
-          },
-          {
-            "titulo": "Auditoria no rodapé",
-            "texto": "Criado em e Editado em ficam embaixo, como auditoria.",
-            "lei": 1
           }
         ]
       }

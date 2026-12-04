@@ -184,24 +184,18 @@ function checkAula(a, p, ctx) {
     });
   });
 }
-function checkTela(t, p, ctx, leis, estados) {
-  // O protótipo idealizado: a versão recomendada ou decidida, com o DS do DietFlow, obedecendo às Leis.
-  so(t, p, ['titulo', 'versao', 'descricao', 'quadros']);
-  txt(t.titulo, `${p}.titulo`, 8, { afirma: true }); txt(t.descricao, `${p}.descricao`, 25);
+function checkTela(t, p, ctx) {
+  // Na tela é só a tela: o protótipo idealizado, com o DS do DietFlow, que responde ao uso. Sem texto da casca.
+  ['titulo', 'descricao'].filter((k) => k in t).forEach((k) => err(`${p}.${k}`, 'Na tela não tem texto: o que explica a tela vai na Aula, no Motor ou nas Leis'));
+  so(t, p, ['versao', 'quadros', 'titulo', 'descricao']);
   if (!['recomendada', 'decidida'].includes(t.versao)) err(`${p}.versao`, '"recomendada" (a opção recomendada nas Dúvidas) ou "decidida" (o que as Leis já fecharam)');
   if (t.versao === 'recomendada' && !ctx.duvidas) err(`${p}.versao`, 'recomendada pede as Dúvidas com a opção recomendada; sem Dúvidas, a versão é a decidida');
-  let total = 0;
   lista(t.quadros, `${p}.quadros`, 1, 4).forEach((q, i) => {
-    const r = `${p}.quadros[${i}]`; if (!so(q, r, ['titulo', 'prototipo', 'fatos'])) return; txt(q.titulo, `${r}.titulo`, 6);
+    const r = `${p}.quadros[${i}]`; if (!isObj(q)) return err(r, 'tem de ser um objeto');
+    ['titulo', 'fatos'].filter((k) => k in q).forEach((k) => err(`${r}.${k}`, 'Na tela não tem texto: o quadro é só o protótipo; a regra vai nas Leis ou no Motor'));
+    so(q, r, ['prototipo', 'titulo', 'fatos']);
     ctx.df = true; dfArvore(q.prototipo, `${r}.prototipo`, { n: 0 });
-    if (q.fatos !== undefined) lista(q.fatos, `${r}.fatos`, 1, 4).forEach((f, j) => {
-      total += 1; const s = `${r}.fatos[${j}]`; so(f, s, ['titulo', 'texto', 'lei', 'estado']);
-      txt(f.titulo, `${s}.titulo`, 6); txt(f.texto, `${s}.texto`, 20);
-      if (f.lei !== undefined && !(Number.isInteger(f.lei) && Array.isArray(leis) && f.lei >= 1 && f.lei <= leis.length)) err(`${s}.lei`, 'número de uma lei da aba Leis (1 é a primeira)');
-      if (f.estado !== undefined && !(estados && estados.has(f.estado))) err(`${s}.estado`, estados ? 'id de um estado declarado no Motor' : 'estado do Motor: só com a aba Motor');
-    });
   });
-  if (total > 10) err(p, `${total} fatos (máx. 10 na aba)`);
 }
 function checkDuvidas(d, p, ctx) {
   so(d, p, ['titulo', 'descricao', 'itens']);
@@ -321,7 +315,7 @@ export function check(doc, dir, ctx = { dir }) {
   const estados = doc.motor ? checkMotor(doc.motor, 'motor', ctx) : null;
   const duvidaIds = doc.duvidas && Array.isArray(doc.duvidas.itens) ? new Set(doc.duvidas.itens.map((x) => String(x && x.id))) : null;
   if (doc.campo) checkCampo(doc.campo, 'campo', ctx, estados, duvidaIds);
-  if (doc.tela) checkTela(doc.tela, 'tela', ctx, doc.leis, estados);
+  if (doc.tela) checkTela(doc.tela, 'tela', ctx);
   if (doc.duvidas) checkDuvidas(doc.duvidas, 'duvidas', ctx);
   if (doc.leis) checkLeis(doc.leis, 'leis');
   if (doc.roadmap) checkRoadmap(doc.roadmap, 'roadmap');
@@ -363,7 +357,6 @@ function novo(file, abasArg) {
   ABAS.filter((k) => !abas.includes(k)).forEach((k) => delete doc[k]);
   // O que o molde liga entre abas sai junto com a aba que saiu.
   if (doc.tela && !doc.duvidas) doc.tela.versao = 'decidida';
-  if (doc.tela) doc.tela.quadros.forEach((q) => (q.fatos || []).forEach((f) => { if (!doc.leis) delete f.lei; if (!doc.motor) delete f.estado; }));
   if (doc.campo && !doc.duvidas) doc.campo.cenas = doc.campo.cenas.filter((c) => c.duvida === undefined);
   fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);

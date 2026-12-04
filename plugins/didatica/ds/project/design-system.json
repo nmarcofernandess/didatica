@@ -13,9 +13,9 @@
   "groups": [],
   "lastChange": {
     "by": "Marco",
-    "at": "2026-12-04T08:48:26Z",
+    "at": "2026-12-04T10:54:28Z",
     "via": "Claude Code",
-    "note": "Casca e miolo: Concept com regiões opcionais e variante solta, abertura em texto, Figure com a forma dietflow (componentes reais do DS do DietFlow, em project/dietflow/), Tela como protótipo idealizado com fatos ligados às Leis, Leis numeradas."
+    "note": "Tela é só a tela: o protótipo do DS do DietFlow, sem título, descrição nem fatos, e responde ao uso. Campos, chaves, caixas, abas, seleção de card e filtro guardam o valor; os pares valor e evento saem do index.d.ts do DS do DietFlow."
   },
   "layout": "files",
   "libraries": [],

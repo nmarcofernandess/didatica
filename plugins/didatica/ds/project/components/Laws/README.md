@@ -2,7 +2,7 @@
 
 O que já foi decidido: data, a regra em uma frase e de onde ela veio.
 
-**Quando usar:** na aba Leis, uma linha por decisão fechada, numerada; os fatos de Na tela citam a lei pelo número.
+**Quando usar:** na aba Leis, uma linha por decisão fechada, numerada; o protótipo de Na tela obedece a todas.
 
 **O que você fornece:** `leis[]` com `data` (dd/mm/aaaa), `lei` (até 20 palavras) e `fonte` (até 16).
 

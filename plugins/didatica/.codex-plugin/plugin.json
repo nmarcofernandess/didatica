@@ -1,7 +1,7 @@
 {
   "name": "didatica",
-  "version": "0.4.0",
-  "description": "Páginas didáticas montadas de um JSON conferido, depois de uma proposta de abas que a pessoa aprova: Aula, Na tela (o protótipo idealizado com o DS do DietFlow), Dúvidas (escolha com recomendada, comentário e resumo para copiar), Leis e Roadmap; no modo Arquitetura que te pariu, também Motor e Campo de batalha. A casca é o DS Didática Minimalista; o miolo é o DS do DietFlow.",
+  "version": "0.5.0",
+  "description": "Páginas didáticas montadas de um JSON conferido, depois de uma proposta de abas que a pessoa aprova: Aula, Na tela (só a tela idealizada, com o DS do DietFlow, que a pessoa usa como protótipo), Dúvidas (escolha com recomendada, comentário e resumo para copiar), Leis e Roadmap; no modo Arquitetura que te pariu, também Motor e Campo de batalha. A casca é o DS Didática Minimalista; o miolo é o DS do DietFlow.",
   "author": {
     "name": "Marco Antonio",
     "url": "https://github.com/nmarcofernandess"

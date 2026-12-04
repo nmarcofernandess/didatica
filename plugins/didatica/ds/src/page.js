@@ -39,11 +39,32 @@
   function dfNode(n, key) {
     if (n == null || typeof n !== 'object') return n;
     if (Array.isArray(n)) return n.map(function (x, i) { return dfNode(x, i); });
-    var name = Object.keys(n)[0], src = n[name], props = key != null ? { key: key } : {};
+    var name = Object.keys(n)[0], src = n[name], props = {}, R = window.React;
     var C = name.split('.').reduce(function (o, k) { return o && o[k]; }, window.DietFlow);
     if (!C) throw new Error('componente que o DS do DietFlow não tem: ' + name);
     Object.keys(src).forEach(function (k) { props[k] = /^on[A-Z]/.test(k) && src[k] === true ? noop : dfVal(src[k]); });
-    return window.React.createElement(C, props);
+    if (VIVO[name]) return R.createElement(vivo(), { key: key, C: C, init: props, pares: VIVO[name] });
+    if (key != null) props.key = key;
+    return R.createElement(C, props);
+  }
+  /* O protótipo responde ao uso: o componente que tem par valor e evento (VIVO, tirado do index.d.ts do DS do DietFlow)
+     guarda o valor e o evento o troca. Digitar, marcar, trocar de aba e abrir o filtro funcionam; o resto das ações não faz nada. */
+  var Vivo = null;
+  function vivo() {
+    if (Vivo) return Vivo;
+    var R = window.React;
+    Vivo = function (p) {
+      var s = R.useState(p.init), cur = s[0], set = s[1], props = Object.assign({}, cur);
+      p.pares.forEach(function (par) {
+        var vira = /^onToggle/.test(par[1]);
+        if (vira && !(par[0] in p.init)) return; // sem o valor declarado, o componente decide o começo e cuida dele
+        props[par[1]] = function (x) {
+          set(function (c) { var o = Object.assign({}, c); o[par[0]] = vira ? !c[par[0]] : x && typeof x === 'object' && 'raw' in x ? x.value : x; return o; });
+        };
+      });
+      return R.createElement(p.C, props);
+    };
+    return Vivo;
   }
   var Guard = null;
   function guard() {
@@ -150,15 +171,10 @@
       a.perguntas.map(function (q) { return '<div><dt>' + esc(q.p) + '</dt><dd>' + esc(q.r) + '</dd></div>'; }).join('') + '</dl></section>';
     return '<div class="dm-aula">' + open + cards + close + '</div>';
   }
-  function telaHtml(t, leis, est) {
-    return head(t.titulo, VERSAO[t.versao], t.descricao) + t.quadros.map(function (q) {
-      var fatos = (q.fatos || []).map(function (f, i) {
-        return '<li class="dm-tela__fact"><span class="dm-tela__n">' + (i + 1) + '</span><span><p class="dm-tela__ft">' + esc(f.titulo) + '</p><p class="dm-tela__fx">' + esc(f.texto) + '</p>' +
-          ((f.lei && leis) || (f.estado && est[f.estado]) ? '<span class="dm-tela__tags">' + (f.lei && leis ? '<span class="dm-badge" title="' + esc(leis[f.lei - 1].lei) + '">Lei ' + f.lei + '</span>' : '') + (f.estado && est[f.estado] ? chipEstado(est[f.estado]) : '') + '</span>' : '') + '</span></li>';
-      }).join('');
-      return '<section class="dm-tela__q"><p class="dm-overline">' + esc(q.titulo) + '</p><div class="dm-tela' + (fatos ? '' : ' dm-tela--solo') + '">' +
-        dfSlot(q.prototipo, ' dm-df--tela') + (fatos ? '<ol class="dm-tela__facts">' + fatos + '</ol>' : '') + '</div></section>';
-    }).join('');
+  /* Na tela é só a tela: o protótipo, que responde ao uso, e a versão. A explicação mora nas outras abas. */
+  function telaHtml(t) {
+    return '<div class="dm-tela"><span class="dm-badge dm-tela__v">' + VERSAO[t.versao] + '</span>' +
+      t.quadros.map(function (q) { return dfSlot(q.prototipo, ' dm-df--tela'); }).join('') + '</div>';
   }
   function motorHtml(m, assets) {
     var layers = m.camadas.map(function (c, i) {
@@ -228,7 +244,7 @@
       (doc.aula ? '<section class="dm-doc__sec" data-sec="aula">' + aulaHtml(doc.aula, assets) + '</section>' : '') +
       (doc.motor ? '<section class="dm-doc__sec" data-sec="motor">' + motorHtml(doc.motor, assets) + '</section>' : '') +
       (doc.campo && doc.motor ? '<section class="dm-doc__sec" data-sec="campo">' + campoHtml(doc.campo, doc.motor, est, assets) + '</section>' : '') +
-      (doc.tela ? '<section class="dm-doc__sec" data-sec="tela">' + telaHtml(doc.tela, doc.leis, est) + '</section>' : '') +
+      (doc.tela ? '<section class="dm-doc__sec" data-sec="tela">' + telaHtml(doc.tela) + '</section>' : '') +
       (doc.duvidas ? '<section class="dm-doc__sec dm-decision-host" data-sec="duvidas"><div data-d="head"></div><div data-d="tabs"></div><div data-d="body"></div></section>' : '') +
       (doc.leis ? '<section class="dm-doc__sec" data-sec="leis">' + leisHtml(doc.leis) + '</section>' : '') +
       (doc.roadmap ? '<section class="dm-doc__sec" data-sec="roadmap">' + roadHtml(doc.roadmap) + '</section>' : '') + '</div>';

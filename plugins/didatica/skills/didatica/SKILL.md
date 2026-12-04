@@ -45,7 +45,7 @@ Comando: node <plugin>/scripts/didatica.mjs novo <assunto>.json --abas <abas>
    | Aula | [aula](playbooks/aula.md) | o mínimo para entender, um bloco por ideia |
    | Motor | [motor](playbooks/motor.md) | o mecanismo genérico em camadas e os estados que ele trata |
    | Campo de batalha | [campo](playbooks/campo.md) | os casos reais que atacam o motor |
-   | Na tela | [na-tela](playbooks/na-tela.md) | a tela idealizada num módulo, com o DS do DietFlow |
+   | Na tela | [na-tela](playbooks/na-tela.md) | só a tela idealizada, com o DS do DietFlow, que a pessoa usa como protótipo |
    | Dúvidas | [duvidas](playbooks/duvidas.md) | só o que está aberto, uma pergunta por card |
    | Leis | [leis](playbooks/leis.md) | o que já foi decidido, com data e fonte |
    | Roadmap | [roadmap](playbooks/roadmap.md) | as etapas, quem faz e quando cada uma está pronta |
@@ -64,7 +64,7 @@ Comando: node <plugin>/scripts/didatica.mjs novo <assunto>.json --abas <abas>
 |---|---|---|
 | Motor | o genérico: camadas, o que cada uma decide, os estados e a garantia de cada um, desenhado com a casca | só como exemplo, como no grafo de testes, em que `anamnese.export` exemplifica um teste focal |
 | Campo de batalha | cada caso real de um módulo, o gatilho, o resultado, o estado do motor que o trata e a prova | são o assunto da cena |
-| Na tela | o motor aplicado num módulo: a tela idealizada daquele módulo, com o DS do DietFlow, e os fatos que citam o estado e a lei | são a tela |
+| Na tela | o motor aplicado num módulo: a tela idealizada daquele módulo, com o DS do DietFlow, sem texto, que a pessoa usa | são a tela |
 
 Na tela continua uma aba só. O Motor nunca vira uma segunda Na tela: o que é tela de módulo vai para Na tela, e o que é caso vai para o Campo.
 
@@ -78,7 +78,7 @@ O material de uma decisão costuma vir como dossiê: base, histórico, matriz de
 | A tela de hoje | um print numa figura da Aula ou na cena do Campo |
 | O mecanismo genérico | as camadas e os estados do Motor |
 | Os casos de módulo que testam o mecanismo | uma cena por caso no Campo de batalha |
-| A tela como vai ficar | o protótipo de Na tela, na versão recomendada ou decidida |
+| A tela como vai ficar | o protótipo de Na tela, na versão recomendada ou decidida; a explicação dela vai para a Aula |
 | As perguntas em aberto | um item por pergunta nas Dúvidas, com o caso real |
 | Decisões já fechadas | uma linha cada nas Leis |
 | O que muda depois | as etapas do Roadmap |
