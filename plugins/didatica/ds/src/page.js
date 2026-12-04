@@ -1,13 +1,14 @@
   /* page: monta uma página didática a partir de um documento validado pelo plugin didatica.
-     Abas fixas, na ordem: Aula, Motor, Campo de batalha, Na tela, Dúvidas, Leis, Roadmap (só as que o documento tem).
+     Abas fixas, na ordem: Aula, Motor, Campo de batalha, Na tela, Na mesa, Dúvidas, Leis, Roadmap (só as que o documento tem).
+     Tudo corre numa coluna: lado a lado só quando o documento pede (antes/depois com `lado`).
      Motor e Campo são o modo Arquitetura que te pariu: o genérico em camadas e os casos reais que o atacam.
-     A casca (abas, abertura, cards, Dúvidas, Leis, Roadmap) é deste DS. O miolo que representa o produto,
+     A casca (abas, abertura, cards, Na mesa, Dúvidas, Leis, Roadmap) é deste DS. O miolo que representa o produto,
      a figura `dietflow` e o protótipo de Na tela, é montado com os componentes reais do DS do DietFlow
      (window.DietFlow, React 18), que o script embute só quando o documento os usa.
      Nenhum texto do documento vira HTML: tudo passa por esc() ou vira prop de componente. */
   var TONE = { neutro: '', accent: ' dm-badge--accent', sucesso: ' dm-badge--success', aviso: ' dm-badge--warning', perigo: ' dm-badge--danger', solido: ' dm-badge--solid', contorno: ' dm-badge--outline' };
   var GTONE = { neutro: 'var(--muted)', accent: 'var(--accent)', sucesso: 'var(--success)', aviso: 'var(--warning)', perigo: 'var(--danger)', b: 'var(--actor-b)', c: 'var(--actor-c)' };
-  var TABS = [['aula', 'Aula'], ['motor', 'Motor'], ['campo', 'Campo de batalha'], ['tela', 'Na tela'], ['duvidas', 'Dúvidas'], ['leis', 'Leis'], ['roadmap', 'Roadmap']];
+  var TABS = [['aula', 'Aula'], ['motor', 'Motor'], ['campo', 'Campo de batalha'], ['tela', 'Na tela'], ['mesa', 'Na mesa'], ['duvidas', 'Dúvidas'], ['leis', 'Leis'], ['roadmap', 'Roadmap']];
   var EVID = { lido: ['Só leitura', ''], candidata: ['Candidata', ' dm-badge--outline'], dev: ['Em dev', ' dm-badge--success'], publicado: ['Publicado', ' dm-badge--success'] };
   var ESTADO = { feito: ['Feito', ' dm-badge--success', ' dm-step--done'], agora: ['Agora', ' dm-badge--solid', ' dm-step--now'], proximo: ['Próximo', ' dm-badge--outline', ''], depois: ['Depois', '', ''] };
   var VERSAO = { recomendada: 'Versão recomendada', decidida: 'Versão decidida' };
@@ -149,7 +150,7 @@
     }
     if (f.antes) {
       var rl = f.rotulos || ['Hoje', 'Proposta'];
-      return '<div class="dm-fig">' + cap + '<div class="dm-fig__pair"><div><span class="dm-fig__cap">' + esc(rl[0]) + '</span>' + fig(f.antes, assets) + '</div><div><span class="dm-fig__cap">' + esc(rl[1]) + '</span>' + fig(f.depois, assets) + '</div></div></div>';
+      return '<div class="dm-fig">' + cap + '<div class="dm-fig__pair' + (f.lado ? ' dm-fig__pair--lado' : '') + '"><div><span class="dm-fig__cap">' + esc(rl[0]) + '</span>' + fig(f.antes, assets) + '</div><div><span class="dm-fig__cap">' + esc(rl[1]) + '</span>' + fig(f.depois, assets) + '</div></div></div>';
     }
     return '';
   }
@@ -166,13 +167,16 @@
   }
 
   /* ---------- casca: o card e suas regiões, todas opcionais ---------- */
+  function quadros(qs, assets) {
+    return (qs || []).map(function (q) {
+      return '<div class="dm-concept__frame">' + (q.titulo ? '<span class="dm-concept__ft">' + esc(q.titulo) + '</span>' : '') + fig(q.figura, assets) + (q.texto ? '<p class="dm-concept__fx">' + esc(q.texto) + '</p>' : '') + '</div>';
+    }).join('');
+  }
   function concept(c, assets) {
     var head = (c.titulo || c.rotulo) ? '<header class="dm-concept__head' + (c.icone ? '' : ' dm-concept__head--plain') + '">' + (c.icone ? '<span class="dm-concept__icon">' + icon(c.icone) + '</span>' : '') + '<div>' +
       (c.rotulo ? '<span class="dm-concept__kicker">' + esc(c.rotulo) + '</span>' : '') + (c.titulo ? '<h3 class="dm-concept__t">' + esc(c.titulo) + '</h3>' : '') +
       (c.sub ? '<p class="dm-concept__sub">' + esc(c.sub) + '</p>' : '') + '</div></header>' : '';
-    var frames = (c.quadros || []).map(function (q) {
-      return '<div class="dm-concept__frame">' + (q.titulo ? '<span class="dm-concept__ft">' + esc(q.titulo) + '</span>' : '') + fig(q.figura, assets) + (q.texto ? '<p class="dm-concept__fx">' + esc(q.texto) + '</p>' : '') + '</div>';
-    }).join('');
+    var frames = quadros(c.quadros, assets);
     var foot = c.lead ? '<footer class="dm-concept__foot"><p class="dm-concept__lead">' + esc(c.lead) + '</p>' + (c.rest ? '<p class="dm-concept__rest">' + esc(c.rest) + '</p>' : '') + '</footer>' : '';
     var evRow = c.evidencia ? '<div class="dm-concept__ev">' + ev(c) + '</div>' : '';
     return '<article class="dm-concept' + (c.solto ? ' dm-concept--solto' : '') + '">' + evRow + head + frames + foot + '</article>';
@@ -221,6 +225,18 @@
       return '<section class="dm-campo__g"><p class="dm-overline">' + esc(g.t) + '</p><div class="dm-concepts">' + g.cenas.map(function (x) { return cena(x, est, assets); }).join('') + '</div></section>';
     }).join('');
   }
+  /* Na mesa: o que a pessoa trouxe e não é decisão. A pergunta dela, a resposta logo no começo, a evidência em quadros,
+     o que preocupa e, se terminar numa escolha, a Dúvida que a decide. Um item embaixo do outro, como os cards da Aula. */
+  function mesaHtml(m, assets) {
+    return head(m.titulo || 'Na mesa', null, m.descricao || 'O que você trouxe para a conversa: cada pergunta, a resposta e a evidência.') + '<div class="dm-concepts dm-mesa">' + m.itens.map(function (x) {
+      var tags = ev(x) + (x.duvida != null ? '<span class="dm-badge dm-badge--warning">Decide na Dúvida ' + esc(x.duvida) + '</span>' : '') +
+        (x.lei != null ? '<span class="dm-badge dm-badge--success">Já é a Lei ' + esc(x.lei) + '</span>' : '');
+      return '<article class="dm-concept dm-mesa__item" id="mesa-' + esc(x.id) + '"><header class="dm-concept__head dm-concept__head--plain"><div><span class="dm-concept__kicker">Na mesa ' + esc(x.id) + '</span>' +
+        '<h3 class="dm-concept__t">' + esc(x.pergunta) + '</h3><p class="dm-mesa__r">' + esc(x.resposta) + '</p></div></header>' + quadros(x.quadros, assets) +
+        (x.preocupa || tags ? '<footer class="dm-concept__foot">' + (x.preocupa ? '<p class="dm-overline">O que preocupa</p><p class="dm-concept__rest">' + esc(x.preocupa) + '</p>' : '') +
+          (tags ? '<div class="dm-cena__foot">' + tags + '</div>' : '') + '</footer>' : '') + '</article>';
+    }).join('') + '</div>';
+  }
   function leisHtml(l) {
     return head('Leis', null, 'O que já foi decidido, com a data e de onde veio.') + '<ol class="dm-laws">' + l.map(function (x, i) {
       return '<li class="dm-law"><span class="dm-law__d"><b class="dm-law__n">' + (i + 1) + '</b>' + esc(x.data) + '</span><p class="dm-law__r">' + esc(x.lei) + '</p><p class="dm-law__s">' + esc(x.fonte) + '</p></li>';
@@ -267,6 +283,7 @@
       (doc.motor ? '<section class="dm-doc__sec" data-sec="motor">' + motorHtml(doc.motor, assets) + '</section>' : '') +
       (doc.campo && doc.motor ? '<section class="dm-doc__sec" data-sec="campo">' + campoHtml(doc.campo, doc.motor, est, assets) + '</section>' : '') +
       (doc.tela ? '<section class="dm-doc__sec" data-sec="tela">' + telaHtml(doc.tela) + '</section>' : '') +
+      (doc.mesa ? '<section class="dm-doc__sec" data-sec="mesa">' + mesaHtml(doc.mesa, assets) + '</section>' : '') +
       (doc.duvidas ? '<section class="dm-doc__sec dm-decision-host" data-sec="duvidas"><div data-d="head"></div><div data-d="tabs"></div><div data-d="body"></div></section>' : '') +
       (doc.leis ? '<section class="dm-doc__sec" data-sec="leis">' + leisHtml(doc.leis) + '</section>' : '') +
       (doc.roadmap ? '<section class="dm-doc__sec" data-sec="roadmap">' + roadHtml(doc.roadmap) + '</section>' : '') + '</div>';

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// didatica: confere e monta uma página didática (Aula, Motor, Campo de batalha, Na tela, Dúvidas, Leis, Roadmap) a partir de um JSON.
+// didatica: confere e monta uma página didática (Aula, Motor, Campo de batalha, Na tela, Na mesa, Dúvidas, Leis, Roadmap) a partir de um JSON.
 //   node didatica.mjs novo <doc.json> --abas a,b   começa um documento a partir do molde, só com as abas aprovadas no bootstrap
 //   node didatica.mjs check <doc.json>             confere o contrato; sai com 1 se algo passa do limite
 //   node didatica.mjs build <doc.json> [-o saida]  confere e monta um HTML único (DS, dados e prints embutidos)
@@ -25,7 +25,7 @@ function iconesDietFlow() {
 const ICONS = (() => { const g = {}; new Function('window', fs.readFileSync(path.join(DIST, 'didatica.js'), 'utf8'))(g); return g.Didatica.icons; })();
 
 const BANIDAS = ['incrível', 'revolucionário', 'revolucionária', 'simplesmente', 'basicamente', 'obviamente', 'perfeito', 'perfeita', 'poderoso', 'poderosa', 'robusto', 'robusta', 'mágica', 'mágico', 'claramente', 'certamente'];
-const ABAS = ['aula', 'motor', 'campo', 'tela', 'duvidas', 'leis', 'roadmap'];
+const ABAS = ['aula', 'motor', 'campo', 'tela', 'mesa', 'duvidas', 'leis', 'roadmap'];
 // Quanto a afirmação foi provada. Só dev e publicado ficam verdes; ler o código desenha, não prova.
 const EVID = ['lido', 'candidata', 'dev', 'publicado'];
 const TONS = ['neutro', 'accent', 'sucesso', 'aviso', 'perigo', 'solido', 'contorno', 'b', 'c'];
@@ -152,7 +152,8 @@ function figura(f, p, ctx, nivel = 0) {
     return;
   }
   if (k === 'antes') {
-    so(f, p, ['antes', 'depois', 'rotulos', 'legenda']);
+    so(f, p, ['antes', 'depois', 'rotulos', 'legenda', 'lado']);
+    if (f.lado !== undefined && f.lado !== true) err(`${p}.lado`, 'use true para pôr lado a lado, ou não use o campo: o padrão é um embaixo do outro');
     if (nivel > 0) return err(p, 'antes/depois não se aninha');
     if (!f.depois) err(`${p}.depois`, 'obrigatório junto com antes');
     figura(f.antes, `${p}.antes`, ctx, 1); figura(f.depois, `${p}.depois`, ctx, 1);
@@ -160,6 +161,12 @@ function figura(f, p, ctx, nivel = 0) {
   }
 }
 
+// Quadro: a figura com título e texto opcionais. Aula e Na mesa usam o mesmo, um embaixo do outro.
+function quadros(v, p, ctx) {
+  let n = 0;
+  lista(v, p, 1, 3).forEach((f, j) => { const q = `${p}[${j}]`; so(f, q, ['titulo', 'figura', 'texto']); n += txt(f.titulo, `${q}.titulo`, 6, { opt: true }) + txt(f.texto, `${q}.texto`, 20, { opt: true }); figura(f.figura, `${q}.figura`, ctx); });
+  return n;
+}
 function checkAula(a, p, ctx) {
   so(a, p, ['tema', 'onde', 'pergunta', 'perguntas', 'objetivos', 'cards']);
   txt(a.tema, `${p}.tema`, 10, { afirma: true }); txt(a.onde, `${p}.onde`, 30); txt(a.pergunta, `${p}.pergunta`, 25);
@@ -179,7 +186,7 @@ function checkAula(a, p, ctx) {
     if (!c.titulo && !temQ) err(q, 'o card precisa de título ou de figura');
     if (c.titulo && !temQ && !c.lead) err(q, 'título sozinho não é card: junte com a ideia vizinha ou mostre a figura');
     let n = txt(c.rotulo, `${q}.rotulo`, 3, { opt: true }) + txt(c.titulo, `${q}.titulo`, 10, { afirma: true, opt: true }) + txt(c.sub, `${q}.sub`, 16, { opt: true });
-    if (c.quadros !== undefined) lista(c.quadros, `${q}.quadros`, 1, 3).forEach((f, j) => { so(f, `${q}.quadros[${j}]`, ['titulo', 'figura', 'texto']); n += txt(f.titulo, `${q}.quadros[${j}].titulo`, 6, { opt: true }) + txt(f.texto, `${q}.quadros[${j}].texto`, 20, { opt: true }); figura(f.figura, `${q}.quadros[${j}].figura`, ctx); });
+    if (c.quadros !== undefined) n += quadros(c.quadros, `${q}.quadros`, ctx);
     n += txt(c.lead, `${q}.lead`, 10, { opt: true }) + txt(c.rest, `${q}.rest`, 22, { opt: true });
     if (n > 90) err(q, `${n} palavras no card (máx. 90). Um card, uma ideia.`);
   });
@@ -204,6 +211,26 @@ function checkTela(t, p, ctx) {
     ['titulo', 'fatos'].filter((k) => k in q).forEach((k) => err(`${r}.${k}`, 'Na tela não tem texto: o quadro é só o protótipo; a regra vai nas Leis ou no Motor'));
     so(q, r, ['prototipo', 'titulo', 'fatos']);
     ctx.df = true; dfArvore(q.prototipo, `${r}.prototipo`, { n: 0 });
+  });
+}
+// Na mesa: o que a pessoa trouxe para a conversa e não é decisão. Uma pergunta dela por item, a resposta numa linha,
+// a evidência em quadros e o que preocupa. Quando termina numa escolha, o item aponta a Dúvida que a decide.
+function checkMesa(m, p, ctx, duvidas, nLeis) {
+  so(m, p, ['titulo', 'descricao', 'itens']);
+  txt(m.titulo, `${p}.titulo`, 4, { opt: true }); txt(m.descricao, `${p}.descricao`, 25, { opt: true });
+  const ids = new Set();
+  lista(m.itens, `${p}.itens`, 1, 12).forEach((x, i) => {
+    const q = `${p}.itens[${i}]`; if (!so(x, q, ['id', 'pergunta', 'resposta', 'quadros', 'preocupa', 'duvida', 'lei', 'evidencia', 'ref'])) return;
+    if (!/^[0-9A-Za-z.]{1,6}$/.test(String(x.id || ''))) err(`${q}.id`, 'curto: 1, 1.1, 2b'); if (ids.has(x.id)) err(`${q}.id`, 'repetido'); ids.add(x.id);
+    let n = txt(x.pergunta, `${q}.pergunta`, 16, { pergunta: true }) + txt(x.resposta, `${q}.resposta`, 25);
+    if (typeof x.resposta === 'string' && x.resposta.trim().endsWith('?')) err(`${q}.resposta`, 'a resposta afirma: sem "?"');
+    n += quadros(x.quadros, `${q}.quadros`, ctx);
+    n += txt(x.preocupa, `${q}.preocupa`, 30, { opt: true });
+    if (x.duvida !== undefined && !(duvidas && duvidas.has(String(x.duvida)))) err(`${q}.duvida`, duvidas ? 'id de um item das Dúvidas' : 'o item que termina numa escolha aponta a Dúvida que a decide: crie a aba Dúvidas');
+    if (x.lei !== undefined && !(Number.isInteger(x.lei) && x.lei >= 1 && x.lei <= nLeis)) err(`${q}.lei`, nLeis ? `o número de uma Lei, de 1 a ${nLeis}` : 'o item que uma lei já responde aponta a Lei: crie a aba Leis');
+    if (x.duvida !== undefined && x.lei !== undefined) err(q, 'um destino só: a Dúvida que decide, a Lei que já responde, ou nenhum');
+    evid(x, q, false);
+    if (n > 140) err(q, `${n} palavras no item (máx. 140). Uma pergunta, uma resposta; o assunto inteiro vai para a Aula.`);
   });
 }
 function checkDuvidas(d, p, ctx) {
@@ -325,6 +352,7 @@ export function check(doc, dir, ctx = { dir }) {
   const duvidaIds = doc.duvidas && Array.isArray(doc.duvidas.itens) ? new Set(doc.duvidas.itens.map((x) => String(x && x.id))) : null;
   if (doc.campo) checkCampo(doc.campo, 'campo', ctx, estados, duvidaIds);
   if (doc.tela) checkTela(doc.tela, 'tela', ctx);
+  if (doc.mesa) checkMesa(doc.mesa, 'mesa', ctx, duvidaIds, Array.isArray(doc.leis) ? doc.leis.length : 0);
   if (doc.duvidas) checkDuvidas(doc.duvidas, 'duvidas', ctx);
   if (doc.leis) checkLeis(doc.leis, 'leis');
   if (doc.roadmap) checkRoadmap(doc.roadmap, 'roadmap');
@@ -367,6 +395,7 @@ function novo(file, abasArg) {
   // O que o molde liga entre abas sai junto com a aba que saiu.
   if (doc.tela && !doc.duvidas) doc.tela.versao = 'decidida';
   if (doc.campo && !doc.duvidas) doc.campo.cenas = doc.campo.cenas.filter((c) => c.duvida === undefined);
+  if (doc.mesa) doc.mesa.itens.forEach((x) => { if (!doc.duvidas) delete x.duvida; if (!doc.leis) delete x.lei; });
   fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
   console.log(`ok: ${file} (id ${id}), do molde, com ${ABAS.filter((k) => doc[k]).join(', ')}.

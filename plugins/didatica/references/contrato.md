@@ -16,7 +16,7 @@ node <plugin>/scripts/didatica.mjs build assunto.json                   # monta 
 
 A página tem dois DS, cada um no seu lugar:
 
-- **Casca**: o DS Didática Minimalista deste plugin. Abas, abertura, blocos, Motor, Campo, Dúvidas, Leis, Roadmap e as figuras didáticas (`pecas`, `passos`, `tabela`, `antes`/`depois`, `print`).
+- **Casca**: o DS Didática Minimalista deste plugin. Abas, abertura, blocos, Motor, Campo, Na mesa, Dúvidas, Leis, Roadmap e as figuras didáticas (`pecas`, `passos`, `tabela`, `antes`/`depois`, `print`).
 - **Miolo**: o DS do DietFlow, com os componentes reais do produto. Tudo o que representa o produto (um card de registro, um campo, um chip de estado, um modal, uma lista) é a figura `dietflow`, e o protótipo de Na tela também.
 
 Uma figura didática nunca imita o produto. Se a figura mostra algo que a pessoa vê no DietFlow, ela é `dietflow`.
@@ -28,9 +28,13 @@ Uma figura didática nunca imita o produto. Se a figura mostra algo que a pessoa
 | `didatica` | `1` |
 | `id` | minúsculas e hífen; é a chave das respostas guardadas no navegador |
 | `titulo` | até 6 palavras |
-| abas | `aula`, `motor`, `campo`, `tela`, `duvidas`, `leis`, `roadmap`; só as que o assunto pede. A ordem na página é sempre esta |
+| abas | `aula`, `motor`, `campo`, `tela`, `mesa`, `duvidas`, `leis`, `roadmap`; só as que o assunto pede. A ordem na página é sempre esta |
 
-`motor` e `campo` são o modo Arquitetura que te pariu e andam juntos. Cada aba tem o seu playbook: `aula`, `motor`, `campo`, `na-tela`, `duvidas`, `leis`, `roadmap`.
+`motor` e `campo` são o modo Arquitetura que te pariu e andam juntos. Cada aba tem o seu playbook: `aula`, `motor`, `campo`, `na-tela`, `na-mesa`, `duvidas`, `leis`, `roadmap`. O check recusa campo que o contrato não tem, em qualquer nível.
+
+Um assunto, um JSON. Conteúdo novo do mesmo assunto entra no documento que já existe, e a página se monta de novo; a ordem dos itens é a do JSON. Edite por trecho, nunca reescrevendo o arquivo inteiro. O `novo` não escreve por cima de um arquivo que existe.
+
+A página é uma coluna: blocos, quadros, opções e células ficam um embaixo do outro, cada um na largura toda, para o componente aparecer inteiro.
 
 ## Evidência
 
@@ -56,7 +60,7 @@ Toda figura tem uma forma só, e `legenda` opcional (até 8 palavras).
 | `pecas` | 1 a 8 peças | notação: termos, setas, peças do grafo |
 | `tabela` | `colunas` (1 a 4, até 3 palavras), `linhas` (1 a 5, até 4 palavras por célula), `destaque` (índices) | poucas linhas reais, lado a lado |
 | `passos` | 2 a 5, até 4 palavras cada | uma sequência |
-| `antes` + `depois` | duas figuras (sem aninhar) e `rotulos` opcionais (2, até 3 palavras) | a mesma coisa antes e depois, ou o gatilho e o resultado |
+| `antes` + `depois` | duas figuras (sem aninhar), `rotulos` opcionais (2, até 3 palavras) e `lado` opcional | a mesma coisa antes e depois, ou o gatilho e o resultado. Uma embaixo da outra; `"lado": true` as põe lado a lado, só quando a pessoa pedir |
 
 ### A figura `dietflow`
 

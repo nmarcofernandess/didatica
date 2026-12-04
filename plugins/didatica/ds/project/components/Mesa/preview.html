@@ -1,0 +1,16 @@
+<!-- @dsCard group="Página didática" height=900 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa</title>
+<style>html,body{margin:0}</style>
+<link rel="stylesheet" href="../../dietflow/dietflow.css">
+<script src="../../dietflow/dietflow.js"></script>
+</head>
+<body>
+<div id="r"></div>
+<script>Didatica.page(document.getElementById("r"), {"didatica": 1, "id": "preview-mesa", "titulo": "O assunto em até seis palavras", "mesa": {"titulo": "Título opcional da aba", "descricao": "Descrição opcional da aba, em até vinte e cinco palavras; sem ela, a página usa a frase padrão.", "itens": [{"id": "1", "pergunta": "Qual é a pergunta, do jeito que a pessoa fez, em até dezesseis palavras?", "resposta": "A resposta numa linha, que afirma o que a investigação encontrou, em até vinte e cinco palavras.", "quadros": [{"titulo": "O que o primeiro quadro prova", "figura": {"dietflow": {"SeverityBanner": {"color": "warning", "title": "Mensagem que a pessoa vê hoje"}}}, "texto": "A evidência que este quadro mostra, em até vinte palavras."}, {"titulo": "O que o segundo quadro prova", "figura": {"tabela": {"colunas": ["Primeira coluna", "Segunda coluna"], "linhas": [["Dado real da linha", "Dado real da linha"], ["Linha em destaque", "Dado real da linha"]], "destaque": [1]}}}], "preocupa": "O risco que a investigação revelou para quem usa, em até trinta palavras.", "duvida": "1", "evidencia": "lido", "ref": "o arquivo lido"}, {"id": "2", "pergunta": "Qual é o conceito que a pessoa quer entender?", "resposta": "O conceito numa linha; quando uma lei já responde, o item aponta qual.", "quadros": [{"figura": {"pecas": [{"badge": "termo da peça"}, {"seta": true}, {"texto": "o que ele quer dizer", "tom": "accent"}]}}], "lei": 1}]}, "duvidas": {"titulo": "Título opcional da aba", "descricao": "Uma pergunta por card, com o caso real, as opções no mesmo caso e a recomendada.", "itens": [{"id": "1", "curto": "Nome da aba", "pergunta": "Qual é a pergunta que a pessoa decide, em até dezesseis palavras?", "caso": "O caso real, com os nomes reais da tela, em até trinta palavras.", "importa": "A consequência para quem usa o produto, em até trinta palavras.", "opcoes": [{"chave": "A", "titulo": "Opção recomendada no mesmo caso", "figura": {"dietflow": {"RegistroCard": {"title": "Nome do registro na lista", "clinicalDate": "2026-01-15", "statusChips": [{"key": "estado", "label": "Estado do item", "color": "warning"}], "onEdit": true}}}, "efeito": "O que muda para quem usa, em até vinte e duas palavras.", "recomendada": true}, {"chave": "B", "titulo": "Outra opção no mesmo caso", "figura": {"dietflow": [{"SeverityBanner": {"color": "warning", "title": "Estado do item"}}, {"RegistroCard": {"title": "Nome do registro na lista", "clinicalDate": "2026-01-15", "onEdit": true}}]}, "efeito": "O efeito desta opção, com o mesmo caso da anterior."}], "recomendacao": "A: o motivo da recomendação, em até trinta palavras."}]}, "leis": [{"data": "04/12/2026", "lei": "A regra já decidida, numa frase de até vinte palavras.", "fonte": "De onde ela veio: a decisão, a fala ou o decreto"}, {"data": "04/12/2026", "lei": "Outra regra decidida, que o protótipo de Na tela obedece.", "fonte": "A fonte da segunda regra"}]});</script>
+</body>
+</html>

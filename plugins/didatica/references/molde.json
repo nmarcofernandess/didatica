@@ -187,8 +187,47 @@
       }
     ]
   },
+  "mesa": {
+    "titulo": "Título opcional da aba",
+    "descricao": "Descrição opcional da aba, em até vinte e cinco palavras; sem ela, a página usa a frase padrão.",
+    "itens": [
+      {
+        "id": "1",
+        "pergunta": "Qual é a pergunta, do jeito que a pessoa fez, em até dezesseis palavras?",
+        "resposta": "A resposta numa linha, que afirma o que a investigação encontrou, em até vinte e cinco palavras.",
+        "quadros": [
+          {
+            "titulo": "O que o primeiro quadro prova",
+            "figura": {"dietflow": {"SeverityBanner": {"color": "warning", "title": "Mensagem que a pessoa vê hoje"}}},
+            "texto": "A evidência que este quadro mostra, em até vinte palavras."
+          },
+          {
+            "titulo": "O que o segundo quadro prova",
+            "figura": {
+              "tabela": {
+                "colunas": ["Primeira coluna", "Segunda coluna"],
+                "linhas": [["Dado real da linha", "Dado real da linha"], ["Linha em destaque", "Dado real da linha"]],
+                "destaque": [1]
+              }
+            }
+          }
+        ],
+        "preocupa": "O risco que a investigação revelou para quem usa, em até trinta palavras.",
+        "duvida": "1",
+        "evidencia": "lido",
+        "ref": "o arquivo lido"
+      },
+      {
+        "id": "2",
+        "pergunta": "Qual é o conceito que a pessoa quer entender?",
+        "resposta": "O conceito numa linha; quando uma lei já responde, o item aponta qual.",
+        "quadros": [{"figura": {"pecas": [{"badge": "termo da peça"}, {"seta": true}, {"texto": "o que ele quer dizer", "tom": "accent"}]}}],
+        "lei": 1
+      }
+    ]
+  },
   "duvidas": {
-    "titulo": "Decisões abertas",
+    "titulo": "Título opcional da aba",
     "descricao": "Uma pergunta por card, com o caso real, as opções no mesmo caso e a recomendada.",
     "itens": [
       {

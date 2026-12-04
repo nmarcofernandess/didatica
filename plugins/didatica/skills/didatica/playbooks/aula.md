@@ -46,4 +46,4 @@ Bloco: `{icone?, rotulo?, titulo?, sub?, quadros?, lead?, rest?, solto?, evidenc
 
 ## Exemplo
 
-O campo `aula` do molde tem as cinco formas lado a lado. Um caso real está em `references/exemplos/dia-do-registro/dia-do-registro.json`: quatro blocos em quatro formas, todos tirados do texto da lei `dia-do-registro`.
+O campo `aula` do molde tem as cinco formas, uma embaixo da outra. Um caso real está em `references/exemplos/dia-do-registro/dia-do-registro.json`: quatro blocos em quatro formas, todos tirados do texto da lei `dia-do-registro`.

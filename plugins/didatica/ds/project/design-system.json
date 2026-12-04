@@ -13,9 +13,9 @@
   "groups": [],
   "lastChange": {
     "by": "Marco",
-    "at": "2026-12-04T11:21:22Z",
+    "at": "2026-12-04T21:25:58Z",
     "via": "Claude Code",
-    "note": "A figura do DS do DietFlow não rouba o foco da página: o modal que foca um botão ao montar não rola a página até ele nem puxa o foco de volta depois de usado. O check recusa ícone que o DS do DietFlow não tem."
+    "note": "A página corre numa coluna: opções da Dúvida, o caso e por que importa, e antes e depois ficam um embaixo do outro, na largura toda; lado a lado só por pedido. Nova peça Mesa, da aba Na mesa: a pergunta que não é escolha, com a resposta e a evidência."
   },
   "layout": "files",
   "libraries": [],

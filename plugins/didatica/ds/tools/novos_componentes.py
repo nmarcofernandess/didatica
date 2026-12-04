@@ -51,7 +51,7 @@ COMPS = {
   'Escolha de uma opção entre poucas, em cartões, com a semântica do ToggleButtonGroup do HeroUI v3: uma por vez e pode ficar vazia.',
   '**Quando usar:** para responder uma pergunta com 2 a 4 opções, cada uma com figura e consequência.\n\n'
   '**O que você fornece:** `.dm-choices[role=group]` com `button.dm-choice[aria-pressed]`; dentro, `__head` (`__ind`, `__key`, `__title` e um Badge opcional), `__fig` e `__text`. Clicar de novo na escolhida desmarca: por isso `aria-pressed`, não `role=radio` (rádio não desmarca).\n\n'
-  '**Faça:** todas as opções no mesmo caso; consequência em uma frase.\n**Evite:** lista longa (use Select); figura diferente de caso para caso.',
+  '**Faça:** todas as opções no mesmo caso, uma embaixo da outra, cada uma na largura toda, com a figura inteira; consequência em uma frase.\n**Evite:** lista longa (use Select); figura diferente de caso para caso; opções em colunas.',
   '<div class="dm-choices" role="group" aria-label="Exemplo">' + choice('A', 'Sem escolha', 'Borda neutra.') + choice('B', 'Escolhida', 'Fundo soft e anel do accent.', on=True) + choice('C', 'Recomendada', 'Badge de contorno.', rec=True) + '</div>'),
  'Field': (G, 170,
   'Campo com rótulo fora e acima, controle e descrição, com a anatomia do TextArea do HeroUI v3.',
@@ -73,8 +73,8 @@ COMPS = {
   '<div class="dm-panel__content"><span class="dm-skel dm-skel--strong" style="width:70%"></span><span class="dm-skel" style="width:45%"></span></div>'
   '<footer class="dm-panel__footer"><button class="dm-btn dm-btn--ghost">Limpar</button><button class="dm-btn dm-btn--primary">Próxima</button></footer></section>'),
  'Bento': (G, 170,
-  'Células de altura livre lado a lado, para o contexto de uma pergunta.',
-  '**Quando usar:** "o caso" e "por que importa" lado a lado.\n\n**O que você fornece:** `.dm-bento` (2 colunas; `--3` para três) com `.dm-bento__cell` (cada uma com `.dm-overline` e um parágrafo); `__cell--span2` ocupa duas. Empilha abaixo de 640px.\n\n**Evite:** dado tabular (use tabela).',
+  'Células de altura livre, uma embaixo da outra, para o contexto de uma pergunta.',
+  '**Quando usar:** "o caso" e "por que importa" de uma Dúvida, cada um na largura toda.\n\n**O que você fornece:** `.dm-bento` com `.dm-bento__cell` (cada uma com `.dm-overline` e um parágrafo). Lado a lado só por pedido: `--2` ou `--3`, a partir de 640px, e `__cell--span2` ocupa duas.\n\n**Evite:** dado tabular (use tabela); colunas por padrão, que espremem a figura da célula.',
   '<div class="dm-bento"><div class="dm-bento__cell"><p class="dm-overline">O caso</p><p>Uma frase com o caso real.</p></div><div class="dm-bento__cell"><p class="dm-overline">Por que importa</p><p>A consequência para quem lê.</p></div></div>'),
  'ScreenHeader': (F, 150,
   'Cabeçalho de uma tela: título com Badge de natureza, descrição embaixo e as ações à direita.',
