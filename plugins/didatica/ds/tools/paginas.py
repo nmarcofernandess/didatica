@@ -1,17 +1,19 @@
-"""Guias e previews das peças da página didática (Concept, Figure, Tela, Laws, Page), a partir do exemplo do plugin.
+"""Guias e previews das peças da página didática (Concept, Figure, Motor, Campo, Tela, Laws, Page), a partir do exemplo do plugin.
+Motor e Campo ainda não têm caso real no plugin: montam do molde, que mostra a forma de cada campo.
 Copia o miolo do DietFlow (ds/dietflow/) para project/dietflow/, que os previews carregam por caminho relativo."""
 import json, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 C = R / 'project' / 'components'
 EX = json.loads((R.parent / 'references/exemplos/dia-do-registro/dia-do-registro.json').read_text())
 DOC = EX
+MOLDE = json.loads((R.parent / 'references/molde.json').read_text())
 # O miolo do DietFlow vai junto com a vitrine (project/dietflow/), e os previews que o usam o carregam por caminho relativo.
 DF_TAGS = '<link rel="stylesheet" href="../../dietflow/dietflow.css">\n<script src="../../dietflow/dietflow.js"></script>\n'
 def doc(title, group, height, body, df=False):
     return (f'<!-- @dsCard group="{group}" height={height} -->\n<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{title}</title>\n<style>html,body{{margin:0}}</style>\n{DF_TAGS if df else ""}</head>\n<body>\n{body}\n</body>\n</html>\n')
-def mount(sub, keep):
-    d = {k: v for k, v in DOC.items() if k in ('didatica', 'id', 'titulo', 'assets') or k in keep}
+def mount(sub, keep, fonte=None):
+    d = {k: v for k, v in (fonte or DOC).items() if k in ('didatica', 'id', 'titulo', 'assets') or k in keep}
     d['id'] = 'preview-' + sub
     return f'<div id="r"></div>\n<script>Didatica.page(document.getElementById("r"), {json.dumps(d, ensure_ascii=False)});</script>'
 FIGS = [
@@ -27,12 +29,16 @@ COMPS = {
  'Figure': ('Página didática', 560, 'O quadro onde a ideia se vê. O produto é `dietflow`, com os componentes reais do DS do DietFlow; o resto é notação: peças, passos, tabela, antes e depois, e o print da tela de hoje.',
    '**Quando usar:** dentro de um Concept, no caso de uma dúvida e em cada opção.\n\n**O que você fornece:** um objeto com uma forma só (contrato do plugin). `dietflow` é `{"Nome": {props}}` do DS do DietFlow, com ações em `true`; `print` é a tela de hoje, com `recorte` e `marcas`.\n\n**Evite:** desenhar o produto com peças ou à mão; `className` ou `style` no componente do DietFlow; texto corrido dentro da figura.',
    '<div class="dm-doc"><div class="dm-doc__in" id="r" style="max-width:720px"></div></div>\n<script>var A={};document.getElementById("r").innerHTML=' + json.dumps(FIGS, ensure_ascii=False) + '.map(function(f){return Didatica.figure(f,A)}).join("");Didatica.mount(document.getElementById("r"));</script>', True),
+ 'Motor': ('Página didática', 760, 'O mecanismo genérico em camadas: o que cada camada decide, os estados que ela trata com a garantia de cada um, e a fronteira onde a execução acontece.',
+   '**Quando usar:** no modo Arquitetura que te pariu, sempre com o Campo de batalha, quando a intenção é um mecanismo que serve a vários consumidores. Nomes de módulo entram só como exemplo.\n\n**O que você fornece:** `motor` com `titulo`, `descricao`, `camadas` (`nome`, `faz`, `estados` com `id`, `nome` e `regra`, `exemplo` e `figura` opcionais) e `fronteira` opcional. Até 6 camadas e 16 estados.\n\n**Evite:** regra escrita com o nome de uma tela; um estado por módulo; tela de produto no motor, que é de Na tela.', mount('motor', ['motor', 'campo'], MOLDE), True),
+ 'Campo': ('Página didática', 900, 'O campo de batalha: cada caso real de um módulo ataca o motor, com o gatilho, o resultado, o estado que o trata e quanto foi provado. As cenas se agrupam pela camada.',
+   '**Quando usar:** no modo Arquitetura que te pariu, junto com o Motor. Uma cena por pergunta, com os nomes reais da tela.\n\n**O que você fornece:** `campo.cenas[]` com `id`, `titulo`, `gatilho`, `resultado`, `figura` opcional, `estado` (um estado do Motor) ou `duvida` (o item das Dúvidas que decide a cena que não cabe), `evidencia` e `ref`.\n\n**Evite:** repetir a regra do estado na cena; dar à cena texto, janela ou estado próprios; verde sem ref.', mount('campo', ['motor', 'campo', 'duvidas'], MOLDE), True),
  'Tela': ('Página didática', 640, 'O protótipo idealizado: a tela na versão recomendada ou decidida, com os componentes reais do DS do DietFlow, e ao lado os fatos que ela cumpre, cada um com a lei.',
-   '**Quando usar:** para mostrar como a tela fica quando o que foi recomendado ou decidido estiver pronto. Não é print de dev.\n\n**O que você fornece:** `tela` com `titulo`, `versao` (`recomendada` ou `decidida`), `descricao` e `quadros` (`titulo`, `prototipo` em componentes do DS do DietFlow, `fatos` com `titulo`, `texto` e o número da `lei`). Até 4 quadros e 10 fatos.\n\n**Evite:** print de dev nesta aba; misturar versões; mostrar regra que nenhuma lei ou recomendação sustenta.', mount('tela', ['tela', 'leis']), True),
+   '**Quando usar:** para mostrar como a tela fica quando o que foi recomendado ou decidido estiver pronto. Não é print de dev.\n\n**O que você fornece:** `tela` com `titulo`, `versao` (`recomendada` ou `decidida`), `descricao` e `quadros` (`titulo`, `prototipo` em componentes do DS do DietFlow, `fatos` com `titulo`, `texto`, o número da `lei` e, no modo Arquitetura, o `estado` do Motor que a tela apresenta). Até 4 quadros e 10 fatos.\n\n**Evite:** print de dev nesta aba; misturar versões; mostrar regra que nenhuma lei ou recomendação sustenta.', mount('tela', ['tela', 'leis']), True),
  'Laws': ('Página didática', 560, 'O que já foi decidido: data, a regra em uma frase e de onde ela veio.',
    '**Quando usar:** na aba Leis, uma linha por decisão fechada, numerada; os fatos de Na tela citam a lei pelo número.\n\n**O que você fornece:** `leis[]` com `data` (dd/mm/aaaa), `lei` (até 20 palavras) e `fonte` (até 16).\n\n**Evite:** perguntar de novo, nas Dúvidas, o que já é lei.', mount('leis', ['leis'])),
- 'Page': ('Página didática', 900, 'A página inteira montada de um JSON conferido: Aula, Na tela, Dúvidas, Leis e Roadmap, nessa ordem, só as que o documento tem.',
-   '**Quando usar:** sempre que um agente for mostrar a alguém uma aula, uma decisão, leis ou um roadmap. A casca é este DS; o que representa o produto é o DS do DietFlow.\n\n**O que você fornece:** o JSON do plugin didatica; `node scripts/didatica.mjs build` confere e monta um HTML único. Em código: `Didatica.page(elemento, documento)`. As respostas das dúvidas ficam guardadas no navegador, por `id`.\n\n**Evite:** escrever HTML para a página; editar o HTML gerado.', mount('page', ['aula', 'tela', 'duvidas', 'leis', 'roadmap']), True),
+ 'Page': ('Página didática', 900, 'A página inteira montada de um JSON conferido: Aula, Motor, Campo de batalha, Na tela, Dúvidas, Leis e Roadmap, nessa ordem, só as que o documento tem.',
+   '**Quando usar:** sempre que um agente for mostrar a alguém uma aula, uma decisão, leis ou um roadmap. A casca é este DS; o que representa o produto é o DS do DietFlow.\n\n**O que você fornece:** o JSON do plugin didatica, começado pela proposta de abas e pelo molde; `node scripts/didatica.mjs build` confere e monta um HTML único. Em código: `Didatica.page(elemento, documento)`. As respostas das dúvidas ficam guardadas no navegador, por `id`.\n\n**Evite:** escrever HTML para a página; editar o HTML gerado.', mount('page', ['aula', 'tela', 'duvidas', 'leis', 'roadmap']), True),
 }
 for name, (group, height, summary, guide, body, *df) in COMPS.items():
     d = C / name; d.mkdir(exist_ok=True)

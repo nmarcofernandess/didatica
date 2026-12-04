@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// didatica: confere e monta uma página didática (Aula, Na tela, Dúvidas, Leis, Roadmap) a partir de um JSON.
-//   node didatica.mjs novo <doc.json>              começa um documento a partir do molde (references/molde.json)
+// didatica: confere e monta uma página didática (Aula, Motor, Campo de batalha, Na tela, Dúvidas, Leis, Roadmap) a partir de um JSON.
+//   node didatica.mjs novo <doc.json> --abas a,b   começa um documento a partir do molde, só com as abas aprovadas no bootstrap
 //   node didatica.mjs check <doc.json>             confere o contrato; sai com 1 se algo passa do limite
 //   node didatica.mjs build <doc.json> [-o saida]  confere e monta um HTML único (DS, dados e prints embutidos)
 //   node didatica.mjs icones                       lista os nomes de ícone que o campo `icone` aceita
-// O contrato está em references/contrato.md. Os limites abaixo são a fonte: o texto do contrato os repete.
+// Os limites abaixo são a fonte: os playbooks de cada aba (skills/didatica/playbooks/) e references/contrato.md os repetem.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,9 @@ const DFNOMES = new Set(JSON.parse(fs.readFileSync(path.join(DFDIR, 'componentes
 const ICONS = (() => { const g = {}; new Function('window', fs.readFileSync(path.join(DIST, 'didatica.js'), 'utf8'))(g); return g.Didatica.icons; })();
 
 const BANIDAS = ['incrível', 'revolucionário', 'revolucionária', 'simplesmente', 'basicamente', 'obviamente', 'perfeito', 'perfeita', 'poderoso', 'poderosa', 'robusto', 'robusta', 'mágica', 'mágico', 'claramente', 'certamente'];
+const ABAS = ['aula', 'motor', 'campo', 'tela', 'duvidas', 'leis', 'roadmap'];
+// Quanto a afirmação foi provada. Só dev e publicado ficam verdes; ler o código desenha, não prova.
+const EVID = ['lido', 'candidata', 'dev', 'publicado'];
 const TONS = ['neutro', 'accent', 'sucesso', 'aviso', 'perigo', 'solido', 'contorno', 'b', 'c'];
 const errs = [];
 const err = (p, m) => errs.push(`${p}: ${m}`);
@@ -42,6 +45,12 @@ function lista(v, p, min, max) {
   if (!Array.isArray(v)) { err(p, 'tem de ser uma lista'); return []; }
   if (v.length < min || v.length > max) err(p, `${v.length} itens (de ${min} a ${max})`);
   return v;
+}
+function evid(o, q, obrig) {
+  if (o.evidencia === undefined) { if (obrig) err(`${q}.evidencia`, `obrigatório: ${EVID.join(', ')}`); if (o.ref !== undefined) err(`${q}.ref`, 'a ref acompanha a evidencia'); return; }
+  if (!EVID.includes(o.evidencia)) return err(`${q}.evidencia`, `um de ${EVID.join(', ')}`);
+  txt(o.ref, `${q}.ref`, 4, { opt: true });
+  if (o.evidencia !== 'lido' && (o.ref === undefined || o.ref === '')) err(`${q}.ref`, `${o.evidencia} pede a ref que prova: SHA, PR ou endereço`);
 }
 function so(o, p, chaves) { if (!isObj(o)) { err(p, 'tem de ser um objeto'); return false; } Object.keys(o).forEach((k) => { if (!chaves.includes(k)) err(`${p}.${k}`, 'campo que o contrato não tem'); }); return true; }
 
@@ -149,7 +158,8 @@ function checkAula(a, p, ctx) {
   lista(a.objetivos, `${p}.objetivos`, 2, 4).forEach((o, i) => txt(o, `${p}.objetivos[${i}]`, 14));
   const cards = lista(a.cards, `${p}.cards`, 3, 12);
   cards.forEach((c, i) => {
-    const q = `${p}.cards[${i}]`; if (!so(c, q, ['icone', 'rotulo', 'titulo', 'sub', 'quadros', 'lead', 'rest', 'solto'])) return;
+    const q = `${p}.cards[${i}]`; if (!so(c, q, ['icone', 'rotulo', 'titulo', 'sub', 'quadros', 'lead', 'rest', 'solto', 'evidencia', 'ref'])) return;
+    evid(c, q, false);
     // Regiões opcionais: cabeçalho (rotulo, titulo, sub), quadros, rodapé (lead, rest). O card tem só as que precisa.
     if (c.icone !== undefined && !ICONS.includes(c.icone)) err(`${q}.icone`, `um de: ${ICONS.join(', ')}`);
     if (c.icone !== undefined && !c.titulo) err(`${q}.icone`, 'o ícone acompanha o título; sem título, tire o ícone');
@@ -174,7 +184,7 @@ function checkAula(a, p, ctx) {
     });
   });
 }
-function checkTela(t, p, ctx, leis) {
+function checkTela(t, p, ctx, leis, estados) {
   // O protótipo idealizado: a versão recomendada ou decidida, com o DS do DietFlow, obedecendo às Leis.
   so(t, p, ['titulo', 'versao', 'descricao', 'quadros']);
   txt(t.titulo, `${p}.titulo`, 8, { afirma: true }); txt(t.descricao, `${p}.descricao`, 25);
@@ -185,9 +195,10 @@ function checkTela(t, p, ctx, leis) {
     const r = `${p}.quadros[${i}]`; if (!so(q, r, ['titulo', 'prototipo', 'fatos'])) return; txt(q.titulo, `${r}.titulo`, 6);
     ctx.df = true; dfArvore(q.prototipo, `${r}.prototipo`, { n: 0 });
     if (q.fatos !== undefined) lista(q.fatos, `${r}.fatos`, 1, 4).forEach((f, j) => {
-      total += 1; const s = `${r}.fatos[${j}]`; so(f, s, ['titulo', 'texto', 'lei']);
+      total += 1; const s = `${r}.fatos[${j}]`; so(f, s, ['titulo', 'texto', 'lei', 'estado']);
       txt(f.titulo, `${s}.titulo`, 6); txt(f.texto, `${s}.texto`, 20);
       if (f.lei !== undefined && !(Number.isInteger(f.lei) && Array.isArray(leis) && f.lei >= 1 && f.lei <= leis.length)) err(`${s}.lei`, 'número de uma lei da aba Leis (1 é a primeira)');
+      if (f.estado !== undefined && !(estados && estados.has(f.estado))) err(`${s}.estado`, estados ? 'id de um estado declarado no Motor' : 'estado do Motor: só com a aba Motor');
     });
   });
   if (total > 10) err(p, `${total} fatos (máx. 10 na aba)`);
@@ -216,6 +227,43 @@ function checkDuvidas(d, p, ctx) {
     if (n > 170) err(q, `${n} palavras na dúvida (máx. 170). Leve o contexto para a Aula.`);
   });
 }
+// Motor: o genérico em camadas, o que cada uma faz e os estados que trata. Nomes de módulo entram como exemplo.
+function checkMotor(m, p, ctx) {
+  const estados = new Map();
+  if (!so(m, p, ['titulo', 'descricao', 'camadas', 'fronteira'])) return estados;
+  txt(m.titulo, `${p}.titulo`, 8, { afirma: true }); txt(m.descricao, `${p}.descricao`, 25);
+  lista(m.camadas, `${p}.camadas`, 1, 6).forEach((c, i) => {
+    const q = `${p}.camadas[${i}]`; if (!so(c, q, ['nome', 'faz', 'estados', 'exemplo', 'figura'])) return;
+    txt(c.nome, `${q}.nome`, 3, { afirma: true }); txt(c.faz, `${q}.faz`, 16); txt(c.exemplo, `${q}.exemplo`, 12, { opt: true });
+    if (c.figura !== undefined) figura(c.figura, `${q}.figura`, ctx);
+    lista(c.estados, `${q}.estados`, 1, 5).forEach((e, j) => {
+      const r = `${q}.estados[${j}]`; if (!so(e, r, ['id', 'nome', 'regra'])) return;
+      if (!/^[a-z0-9-]{2,30}$/.test(e.id || '')) err(`${r}.id`, 'minúsculas e hífen: lista-mudou');
+      else if (estados.has(e.id)) err(`${r}.id`, 'repetido no Motor');
+      else estados.set(e.id, { camada: i, nome: e.nome, regra: e.regra });
+      txt(e.nome, `${r}.nome`, 4, { afirma: true }); txt(e.regra, `${r}.regra`, 20);
+    });
+  });
+  if (estados.size > 16) err(`${p}.camadas`, `${estados.size} estados (máx. 16): o motor que precisa de mais está fazendo o trabalho dos módulos`);
+  if (m.fronteira !== undefined && so(m.fronteira, `${p}.fronteira`, ['nome', 'faz'])) { txt(m.fronteira.nome, `${p}.fronteira.nome`, 3, { afirma: true }); txt(m.fronteira.faz, `${p}.fronteira.faz`, 16); }
+  return estados;
+}
+// Campo de batalha: cada cena é um caso real que ataca o motor e cai num estado dele, ou vai decidir nas Dúvidas.
+function checkCampo(c, p, ctx, estados, duvidas) {
+  if (!so(c, p, ['titulo', 'descricao', 'cenas'])) return;
+  txt(c.titulo, `${p}.titulo`, 6, { afirma: true, opt: true }); txt(c.descricao, `${p}.descricao`, 25, { opt: true });
+  const ids = new Set();
+  lista(c.cenas, `${p}.cenas`, 1, 16).forEach((x, i) => {
+    const q = `${p}.cenas[${i}]`; if (!so(x, q, ['id', 'titulo', 'gatilho', 'resultado', 'figura', 'estado', 'duvida', 'evidencia', 'ref'])) return;
+    if (!/^[0-9A-Za-z.]{1,6}$/.test(String(x.id || ''))) err(`${q}.id`, 'curto: 3, 3.1, 4b'); if (ids.has(x.id)) err(`${q}.id`, 'repetido'); ids.add(x.id);
+    txt(x.titulo, `${q}.titulo`, 8, { afirma: true }); txt(x.gatilho, `${q}.gatilho`, 16); txt(x.resultado, `${q}.resultado`, 20);
+    if (x.figura !== undefined) figura(x.figura, `${q}.figura`, ctx);
+    if ((x.estado === undefined) === (x.duvida === undefined)) err(q, 'a cena cai num estado do Motor (estado) ou, se nenhum serve, é um rio novo e vai decidir nas Dúvidas (duvida)');
+    else if (x.estado !== undefined && !(estados && estados.has(x.estado))) err(`${q}.estado`, 'id de um estado declarado no Motor. Se nenhum serve, amplie o Motor ou leve a cena às Dúvidas');
+    else if (x.duvida !== undefined && !(duvidas && duvidas.has(String(x.duvida)))) err(`${q}.duvida`, duvidas ? 'id de um item das Dúvidas' : 'a cena que não cabe no Motor vai decidir nas Dúvidas: crie a aba');
+    evid(x, q, true);
+  });
+}
 function checkLeis(l, p) {
   lista(l, p, 1, 30).forEach((x, i) => {
     const q = `${p}[${i}]`; so(x, q, ['data', 'lei', 'fonte']);
@@ -226,7 +274,9 @@ function checkLeis(l, p) {
 function checkRoadmap(r, p) {
   so(r, p, ['titulo', 'descricao', 'etapas']); txt(r.titulo, `${p}.titulo`, 6, { afirma: true }); txt(r.descricao, `${p}.descricao`, 16);
   lista(r.etapas, `${p}.etapas`, 1, 12).forEach((e, i) => {
-    const q = `${p}.etapas[${i}]`; so(e, q, ['id', 'titulo', 'quem', 'estado', 'entrega', 'depende', 'pronto']);
+    const q = `${p}.etapas[${i}]`; so(e, q, ['id', 'titulo', 'quem', 'estado', 'entrega', 'depende', 'pronto', 'evidencia', 'ref']);
+    evid(e, q, false);
+    if (e.estado === 'feito' && !['dev', 'publicado'].includes(e.evidencia)) err(`${q}.evidencia`, 'feito pede a entrega integrada: dev ou publicado, com a ref. Provado só na candidata ainda é agora');
     if (!/^[A-Za-z0-9.]{1,4}$/.test(e.id || '')) err(`${q}.id`, 'até 4 caracteres: E1, E2b');
     txt(e.titulo, `${q}.titulo`, 6, { afirma: true });
     lista(e.quem, `${q}.quem`, 1, 3).forEach((w, j) => txt(w, `${q}.quem[${j}]`, 2));
@@ -257,17 +307,21 @@ function sobrasDoMolde(doc) {
 }
 export function check(doc, dir, ctx = { dir }) {
   errs.length = 0;
-  if (!so(doc, 'doc', ['didatica', 'molde', 'id', 'titulo', 'aula', 'tela', 'duvidas', 'leis', 'roadmap'])) return errs.slice();
+  if (!so(doc, 'doc', ['didatica', 'molde', 'id', 'titulo', ...ABAS])) return errs.slice();
   const ehMolde = !!ctx.arquivo && path.resolve(ctx.arquivo) === MOLDE;
   if (doc.molde !== undefined && !(doc.molde === true && ehMolde)) err('doc.molde', 'campo só do molde do plugin; o comando novo já o tira');
   if (!ehMolde) sobrasDoMolde(doc);
   if (doc.didatica !== 1) err('doc.didatica', 'use 1 (versão do contrato)');
   if (!/^[a-z0-9-]{3,40}$/.test(doc.id || '')) err('doc.id', 'minúsculas e hífen, 3 a 40 caracteres');
   txt(doc.titulo, 'doc.titulo', 6, { afirma: true });
-  if (!['aula', 'tela', 'duvidas', 'leis', 'roadmap'].some((k) => doc[k])) err('doc', 'pelo menos uma aba: aula, tela, duvidas, leis ou roadmap');
+  if (!ABAS.some((k) => doc[k])) err('doc', `pelo menos uma aba: ${ABAS.join(', ')}`);
+  if (!!doc.motor !== !!doc.campo) err(doc.motor ? 'doc.campo' : 'doc.motor', 'Motor e Campo de batalha andam juntos: o motor se prova no campo, e o campo ataca um motor');
   if (doc.aula) checkAula(doc.aula, 'aula', ctx);
   ctx.duvidas = !!doc.duvidas;
-  if (doc.tela) checkTela(doc.tela, 'tela', ctx, doc.leis);
+  const estados = doc.motor ? checkMotor(doc.motor, 'motor', ctx) : null;
+  const duvidaIds = doc.duvidas && Array.isArray(doc.duvidas.itens) ? new Set(doc.duvidas.itens.map((x) => String(x && x.id))) : null;
+  if (doc.campo) checkCampo(doc.campo, 'campo', ctx, estados, duvidaIds);
+  if (doc.tela) checkTela(doc.tela, 'tela', ctx, doc.leis, estados);
   if (doc.duvidas) checkDuvidas(doc.duvidas, 'duvidas', ctx);
   if (doc.leis) checkLeis(doc.leis, 'leis');
   if (doc.roadmap) checkRoadmap(doc.roadmap, 'roadmap');
@@ -295,16 +349,26 @@ function build(file, outFile) {
   fs.writeFileSync(out, html);
   console.log(`ok: ${out} (${Math.round(html.length / 1024)} KB, ${Object.keys(doc.assets).length} prints${ctx.df ? ', DS do DietFlow embutido' : ''})`);
 }
-// Copia o molde para começar um documento: o id sai do nome do arquivo. Nunca escreve por cima.
-function novo(file) {
+// Copia o molde com as abas que o bootstrap aprovou: o id sai do nome do arquivo. Nunca escreve por cima.
+function novo(file, abasArg) {
+  if (!abasArg) { console.error(`o novo pede as abas aprovadas na proposta: --abas ${ABAS.join(',')} (só as que o assunto pede)`); process.exit(2); }
+  const abas = abasArg.split(',').map((x) => x.trim()).filter(Boolean);
+  const fora = abas.filter((x) => !ABAS.includes(x));
+  if (fora.length) { console.error(`aba que o contrato não tem: ${fora.join(', ')}. As abas são ${ABAS.join(', ')}`); process.exit(2); }
+  if (abas.includes('motor') !== abas.includes('campo')) { console.error('motor e campo andam juntos: são o modo Arquitetura que te pariu'); process.exit(2); }
   if (fs.existsSync(file)) { console.error(`já existe: ${file}. O novo não escreve por cima.`); process.exit(1); }
-  const id = path.basename(file, '.json').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  const id = path.basename(file, '.json').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
   if (id.length < 3 || id === 'molde') { console.error('dê ao arquivo o nome do assunto, com 3 letras ou mais (vira o id)'); process.exit(1); }
   const doc = JSON.parse(fs.readFileSync(MOLDE, 'utf8')); delete doc.molde; doc.id = id;
+  ABAS.filter((k) => !abas.includes(k)).forEach((k) => delete doc[k]);
+  // O que o molde liga entre abas sai junto com a aba que saiu.
+  if (doc.tela && !doc.duvidas) doc.tela.versao = 'decidida';
+  if (doc.tela) doc.tela.quadros.forEach((q) => (q.fatos || []).forEach((f) => { if (!doc.leis) delete f.lei; if (!doc.motor) delete f.estado; }));
+  if (doc.campo && !doc.duvidas) doc.campo.cenas = doc.campo.cenas.filter((c) => c.duvida === undefined);
   fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
-  console.log(`ok: ${file} (id ${id}), copiado do molde com todas as abas.
-  1. Tire as abas e os blocos que o assunto não pede. Sem a aba duvidas, Na tela usa "versao": "decidida".
+  console.log(`ok: ${file} (id ${id}), do molde, com ${ABAS.filter((k) => doc[k]).join(', ')}.
+  1. Tire os blocos e as formas que o assunto não pede; o playbook de cada aba diz o que vai em cada campo.
   2. Troque cada texto pelo conteúdo real. O check aponta todo texto que ainda é do molde.
   3. node <plugin>/scripts/didatica.mjs check ${file}`);
 }
@@ -313,8 +377,8 @@ function report(e) { console.error(`${e.length} ${e.length === 1 ? 'problema' : 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [cmd, file, ...rest] = process.argv.slice(2);
   if (cmd === 'icones') { console.log(ICONS.join('\n')); process.exit(0); }
-  if (!['novo', 'check', 'build'].includes(cmd) || !file) { console.error('uso: didatica.mjs novo|check|build <doc.json> [-o saida.html]  |  didatica.mjs icones'); process.exit(2); }
-  if (cmd === 'novo') novo(file);
+  if (!['novo', 'check', 'build'].includes(cmd) || !file) { console.error('uso: didatica.mjs novo <doc.json> --abas aula,leis  |  check|build <doc.json> [-o saida.html]  |  icones'); process.exit(2); }
+  if (cmd === 'novo') novo(file, rest[0] === '--abas' ? rest[1] : undefined);
   else if (cmd === 'check') { const e = check(JSON.parse(fs.readFileSync(file, 'utf8')), path.dirname(path.resolve(file)), { dir: path.dirname(path.resolve(file)), arquivo: file }); if (e.length) { report(e); process.exit(1); } console.log('ok: o documento cumpre o contrato'); }
   else build(file, rest[0] === '-o' ? rest[1] : undefined);
 }

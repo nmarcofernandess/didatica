@@ -1,16 +1,21 @@
   /* page: monta uma página didática a partir de um documento validado pelo plugin didatica.
-     Abas fixas, na ordem: Aula, Na tela, Dúvidas, Leis, Roadmap (só as que o documento tem).
+     Abas fixas, na ordem: Aula, Motor, Campo de batalha, Na tela, Dúvidas, Leis, Roadmap (só as que o documento tem).
+     Motor e Campo são o modo Arquitetura que te pariu: o genérico em camadas e os casos reais que o atacam.
      A casca (abas, abertura, cards, Dúvidas, Leis, Roadmap) é deste DS. O miolo que representa o produto,
      a figura `dietflow` e o protótipo de Na tela, é montado com os componentes reais do DS do DietFlow
      (window.DietFlow, React 18), que o script embute só quando o documento os usa.
      Nenhum texto do documento vira HTML: tudo passa por esc() ou vira prop de componente. */
   var TONE = { neutro: '', accent: ' dm-badge--accent', sucesso: ' dm-badge--success', aviso: ' dm-badge--warning', perigo: ' dm-badge--danger', solido: ' dm-badge--solid', contorno: ' dm-badge--outline' };
   var GTONE = { neutro: 'var(--muted)', accent: 'var(--accent)', sucesso: 'var(--success)', aviso: 'var(--warning)', perigo: 'var(--danger)', b: 'var(--actor-b)', c: 'var(--actor-c)' };
-  var TABS = [['aula', 'Aula'], ['tela', 'Na tela'], ['duvidas', 'Dúvidas'], ['leis', 'Leis'], ['roadmap', 'Roadmap']];
+  var TABS = [['aula', 'Aula'], ['motor', 'Motor'], ['campo', 'Campo de batalha'], ['tela', 'Na tela'], ['duvidas', 'Dúvidas'], ['leis', 'Leis'], ['roadmap', 'Roadmap']];
+  var EVID = { lido: ['Só leitura', ''], candidata: ['Candidata', ' dm-badge--outline'], dev: ['Em dev', ' dm-badge--success'], publicado: ['Publicado', ' dm-badge--success'] };
   var ESTADO = { feito: ['Feito', ' dm-badge--success', ' dm-step--done'], agora: ['Agora', ' dm-badge--solid', ' dm-step--now'], proximo: ['Próximo', ' dm-badge--outline', ''], depois: ['Depois', '', ''] };
   var VERSAO = { recomendada: 'Versão recomendada', decidida: 'Versão decidida' };
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function gt(t) { return GTONE[t] || GTONE.accent; }
+  function ev(o) { var e = EVID[o && o.evidencia]; return e ? '<span class="dm-badge' + e[1] + '">' + e[0] + (o.ref ? ' · <span class="dm-ev__ref">' + esc(o.ref) + '</span>' : '') + '</span>' : ''; }
+  function estados(m) { var o = {}; (m ? m.camadas : []).forEach(function (c, i) { c.estados.forEach(function (e) { o[e.id] = { camada: i, nome: e.nome, regra: e.regra }; }); }); return o; }
+  function chipEstado(e) { return '<span class="dm-badge dm-badge--accent" title="' + esc(e.regra) + '">' + esc(e.nome) + '</span>'; }
 
   /* ---------- miolo: DS do DietFlow ---------- */
   var DF = [];
@@ -126,7 +131,8 @@
       return '<div class="dm-concept__frame">' + (q.titulo ? '<span class="dm-concept__ft">' + esc(q.titulo) + '</span>' : '') + fig(q.figura, assets) + (q.texto ? '<p class="dm-concept__fx">' + esc(q.texto) + '</p>' : '') + '</div>';
     }).join('');
     var foot = c.lead ? '<footer class="dm-concept__foot"><p class="dm-concept__lead">' + esc(c.lead) + '</p>' + (c.rest ? '<p class="dm-concept__rest">' + esc(c.rest) + '</p>' : '') + '</footer>' : '';
-    return '<article class="dm-concept' + (c.solto ? ' dm-concept--solto' : '') + '">' + head + frames + foot + '</article>';
+    var evRow = c.evidencia ? '<div class="dm-concept__ev">' + ev(c) + '</div>' : '';
+    return '<article class="dm-concept' + (c.solto ? ' dm-concept--solto' : '') + '">' + evRow + head + frames + foot + '</article>';
   }
   function head(title, badge, desc) {
     return '<header class="dm-screenhead"><div class="dm-screenhead__main"><div class="dm-screenhead__row"><h2 class="dm-screenhead__title">' + esc(title) + '</h2>' +
@@ -144,14 +150,37 @@
       a.perguntas.map(function (q) { return '<div><dt>' + esc(q.p) + '</dt><dd>' + esc(q.r) + '</dd></div>'; }).join('') + '</dl></section>';
     return '<div class="dm-aula">' + open + cards + close + '</div>';
   }
-  function telaHtml(t, leis) {
+  function telaHtml(t, leis, est) {
     return head(t.titulo, VERSAO[t.versao], t.descricao) + t.quadros.map(function (q) {
       var fatos = (q.fatos || []).map(function (f, i) {
         return '<li class="dm-tela__fact"><span class="dm-tela__n">' + (i + 1) + '</span><span><p class="dm-tela__ft">' + esc(f.titulo) + '</p><p class="dm-tela__fx">' + esc(f.texto) + '</p>' +
-          (f.lei && leis ? '<span class="dm-badge" title="' + esc(leis[f.lei - 1].lei) + '">Lei ' + f.lei + '</span>' : '') + '</span></li>';
+          ((f.lei && leis) || (f.estado && est[f.estado]) ? '<span class="dm-tela__tags">' + (f.lei && leis ? '<span class="dm-badge" title="' + esc(leis[f.lei - 1].lei) + '">Lei ' + f.lei + '</span>' : '') + (f.estado && est[f.estado] ? chipEstado(est[f.estado]) : '') + '</span>' : '') + '</span></li>';
       }).join('');
       return '<section class="dm-tela__q"><p class="dm-overline">' + esc(q.titulo) + '</p><div class="dm-tela' + (fatos ? '' : ' dm-tela--solo') + '">' +
         dfSlot(q.prototipo, ' dm-df--tela') + (fatos ? '<ol class="dm-tela__facts">' + fatos + '</ol>' : '') + '</div></section>';
+    }).join('');
+  }
+  function motorHtml(m, assets) {
+    var layers = m.camadas.map(function (c, i) {
+      return '<li class="dm-motor__layer"><div class="dm-motor__h"><span class="dm-motor__n">' + (i + 1) + '</span><div><h3 class="dm-motor__t">' + esc(c.nome) + '</h3><p class="dm-motor__faz">' + esc(c.faz) + '</p></div></div>' +
+        '<ul class="dm-motor__states">' + c.estados.map(function (e) { return '<li class="dm-motor__state"><span class="dm-badge dm-badge--accent">' + esc(e.nome) + '</span><p>' + esc(e.regra) + '</p></li>'; }).join('') + '</ul>' +
+        (c.figura ? fig(c.figura, assets) : '') + (c.exemplo ? '<p class="dm-motor__ex"><span class="dm-overline">Exemplo</span>' + esc(c.exemplo) + '</p>' : '') + '</li>';
+    }).join('');
+    var edge = m.fronteira ? '<div class="dm-motor__edge"><span class="dm-overline">Fronteira</span><h3 class="dm-motor__t">' + esc(m.fronteira.nome) + '</h3><p class="dm-motor__faz">' + esc(m.fronteira.faz) + '</p></div>' : '';
+    return head(m.titulo, null, m.descricao) + '<div class="dm-motor"><ol class="dm-motor__layers">' + layers + '</ol>' + edge + '</div>';
+  }
+  function cena(x, est, assets) {
+    var e = x.estado ? est[x.estado] : null;
+    var tag = e ? chipEstado(e) : '<span class="dm-badge dm-badge--warning">Dúvida ' + esc(x.duvida) + '</span>';
+    return '<article class="dm-concept dm-cena"><header class="dm-concept__head dm-concept__head--plain"><div><span class="dm-concept__kicker">Cena ' + esc(x.id) + '</span><h3 class="dm-concept__t">' + esc(x.titulo) + '</h3></div></header>' +
+      '<div class="dm-concept__frame"><dl class="dm-step__kv"><dt>Gatilho</dt><dd>' + esc(x.gatilho) + '</dd><dt>Resultado</dt><dd>' + esc(x.resultado) + '</dd></dl>' + (x.figura ? fig(x.figura, assets) : '') + '</div>' +
+      '<footer class="dm-concept__foot dm-cena__foot">' + tag + ev(x) + '</footer></article>';
+  }
+  function campoHtml(c, m, est, assets) {
+    var groups = m.camadas.map(function (cam, i) { return { t: 'Camada ' + (i + 1) + ' · ' + cam.nome, cenas: c.cenas.filter(function (x) { return x.estado && est[x.estado] && est[x.estado].camada === i; }) }; });
+    groups.push({ t: 'Não cabe no motor', cenas: c.cenas.filter(function (x) { return x.duvida != null; }) });
+    return head(c.titulo || 'Campo de batalha', null, c.descricao) + groups.filter(function (g) { return g.cenas.length; }).map(function (g) {
+      return '<section class="dm-campo__g"><p class="dm-overline">' + esc(g.t) + '</p><div class="dm-concepts">' + g.cenas.map(function (x) { return cena(x, est, assets); }).join('') + '</div></section>';
     }).join('');
   }
   function leisHtml(l) {
@@ -163,7 +192,7 @@
     return head(r.titulo, null, r.descricao) + '<ol class="dm-steps-list">' + r.etapas.map(function (e) {
       var s = ESTADO[e.estado] || ESTADO.depois;
       return '<li class="dm-step' + s[2] + '"><span class="dm-step__n">' + esc(e.id) + '</span><div class="dm-step__body"><div class="dm-step__head"><h3 class="dm-step__title">' + esc(e.titulo) + '</h3><div class="dm-step__chips">' +
-        e.quem.map(function (q) { return '<span class="dm-badge">' + esc(q) + '</span>'; }).join('') + '<span class="dm-badge' + s[1] + '">' + s[0] + '</span></div></div>' +
+        e.quem.map(function (q) { return '<span class="dm-badge">' + esc(q) + '</span>'; }).join('') + '<span class="dm-badge' + s[1] + '">' + s[0] + '</span>' + ev(e) + '</div></div>' +
         '<dl class="dm-step__kv"><dt>Entrega</dt><dd>' + esc(e.entrega) + '</dd>' + (e.depende ? '<dt>Depende de</dt><dd>' + esc(e.depende) + '</dd>' : '') + '<dt>Pronto quando</dt><dd>' + esc(e.pronto) + '</dd></dl></div></li>';
     }).join('') + '</ol>';
   }
@@ -182,7 +211,7 @@
   }
 
   function page(root, doc) {
-    var assets = doc.assets || {}, KEY = 'didatica:' + doc.id;
+    var assets = doc.assets || {}, KEY = 'didatica:' + doc.id, est = estados(doc.motor);
     DF = [];
     var tabs = TABS.filter(function (t) { return doc[t[0]]; });
     var st = { tab: tabs[0][0] };
@@ -197,7 +226,9 @@
     root.className = 'dm-doc';
     root.innerHTML = '<div class="dm-doc__in"><div class="dm-doc__top"><p class="dm-doc__title">' + esc(doc.titulo) + '</p><div class="dm-tabs" role="tablist" data-tabs></div></div>' +
       (doc.aula ? '<section class="dm-doc__sec" data-sec="aula">' + aulaHtml(doc.aula, assets) + '</section>' : '') +
-      (doc.tela ? '<section class="dm-doc__sec" data-sec="tela">' + telaHtml(doc.tela, doc.leis) + '</section>' : '') +
+      (doc.motor ? '<section class="dm-doc__sec" data-sec="motor">' + motorHtml(doc.motor, assets) + '</section>' : '') +
+      (doc.campo && doc.motor ? '<section class="dm-doc__sec" data-sec="campo">' + campoHtml(doc.campo, doc.motor, est, assets) + '</section>' : '') +
+      (doc.tela ? '<section class="dm-doc__sec" data-sec="tela">' + telaHtml(doc.tela, doc.leis, est) + '</section>' : '') +
       (doc.duvidas ? '<section class="dm-doc__sec dm-decision-host" data-sec="duvidas"><div data-d="head"></div><div data-d="tabs"></div><div data-d="body"></div></section>' : '') +
       (doc.leis ? '<section class="dm-doc__sec" data-sec="leis">' + leisHtml(doc.leis) + '</section>' : '') +
       (doc.roadmap ? '<section class="dm-doc__sec" data-sec="roadmap">' + roadHtml(doc.roadmap) + '</section>' : '') + '</div>';

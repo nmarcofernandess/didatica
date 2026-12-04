@@ -64,7 +64,7 @@ Peças de interface para páginas e boards interativos sem React. Copiam a anato
   - Peças: focal, core, gate, artefato, seção do proof e gaveta de fatos.
   - A cor de domínio entra por `--tone` e vem do consumidor.
 
-- **Página didática:** `Concept` (um bloco por ideia, com cabeçalho, figura e rodapé opcionais, ou solto), `Figure` (print, peças, tabela, passos, antes e depois, e a figura `dietflow`), `Tela` (o protótipo idealizado da versão recomendada ou decidida, com fatos ligados às Leis), `Laws` (numeradas) e `Page`, que monta tudo de um documento. Este DS é a casca; o miolo, tudo o que representa o produto, é o DS do DietFlow, montado com os componentes reais (`ds/dietflow/` no plugin). Ninguém escreve HTML para elas: o plugin `didatica` confere os limites de cada campo e monta.
+- **Página didática:** `Concept` (um bloco por ideia, com cabeçalho, figura e rodapé opcionais, ou solto), `Figure` (print, peças, tabela, passos, antes e depois, e a figura `dietflow`), `Motor` (o mecanismo genérico em camadas, com os estados e a garantia de cada um) e `Campo` (os casos reais que atacam o motor, agrupados pela camada), que formam o modo Arquitetura que te pariu, `Tela` (o protótipo idealizado da versão recomendada ou decidida, com fatos ligados às Leis e aos estados do Motor), `Laws` (numeradas) e `Page`, que monta tudo de um documento. A evidência (Só leitura, Candidata, Em dev, Publicado) marca quanto cada afirmação foi provada; só Em dev e Publicado ficam verdes. Este DS é a casca; o miolo, tudo o que representa o produto, é o DS do DietFlow, montado com os componentes reais (`ds/dietflow/` no plugin). Ninguém escreve HTML para elas: o plugin `didatica` confere os limites de cada campo e monta.
 
 Regras:
 - Uma ação primária por região.
